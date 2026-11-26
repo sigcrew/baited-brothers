@@ -8,9 +8,9 @@ import {
   FIELD_COLORS,
   bodyExtraBoldFont,
   bodySemiBoldFont,
-  dateNumberFont,
   displayFont,
   monoFont,
+  antonNumberStyle
 } from "@/src/theme/fieldJournal";
 
 const fishName = (entry: ClosedSeasonEntry) => entry.fish.name_ko ?? entry.fish.name;
@@ -52,10 +52,10 @@ export const ClosedSeasonBanner = ({
       activeOpacity={0.88}
       onPress={onPress}
       className="overflow-hidden"
-      style={{ backgroundColor: FIELD_COLORS.ink }}
+      style={{ backgroundColor: FIELD_COLORS.paper, borderWidth: 1, borderColor: isClosed ? FIELD_COLORS.orange : FIELD_COLORS.rule }}
     >
       <View className="flex-row items-stretch">
-        <View className="w-[92px] items-center justify-center" style={{ backgroundColor: "#163C46" }}>
+        <View className="w-[92px] items-center justify-center" style={{ backgroundColor: FIELD_COLORS.photo }}>
           {illustration ? (
             <Image source={illustration} style={{ width: 80, height: 58 }} resizeMode="contain" />
           ) : null}
@@ -64,37 +64,38 @@ export const ClosedSeasonBanner = ({
             style={{
               top: 6,
               left: 6,
-              borderColor: isClosed ? FIELD_COLORS.orange : "#6FD3C4",
+              borderColor: isClosed ? FIELD_COLORS.orange : FIELD_COLORS.teal,
+              backgroundColor: FIELD_COLORS.paper,
               transform: [{ rotate: "-8deg" }],
             }}
           >
-            <Text className="text-[8px] tracking-[1.2px]" style={{ color: isClosed ? FIELD_COLORS.orange : "#6FD3C4", fontFamily: monoFont }}>
+            <Text className="text-[8px] tracking-[1.2px]" style={{ color: isClosed ? FIELD_COLORS.orange : FIELD_COLORS.teal, fontFamily: monoFont }}>
               {isClosed ? "CLOSED" : "OPEN"}
             </Text>
           </View>
         </View>
         <View className="min-w-0 flex-1 px-4 py-3.5">
-          <Text className="text-[9px] tracking-[1.6px]" style={{ color: "#9FB7BB", fontFamily: monoFont }}>
+          <Text className="text-[9px] tracking-[1.6px]" style={{ color: isClosed ? FIELD_COLORS.orange : FIELD_COLORS.muted, fontFamily: monoFont }}>
             CLOSED SEASON
           </Text>
-          <Text numberOfLines={1} className="mt-1 text-[17px]" style={{ color: "#FFFFFF", fontFamily: displayFont }}>
+          <Text numberOfLines={1} className="mt-1 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
             {title}
           </Text>
-          <Text numberOfLines={1} className="mt-0.5 text-[12px]" style={{ color: "#D5E3E5", fontFamily: bodySemiBoldFont }}>
+          <Text numberOfLines={1} className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
             {detail}
           </Text>
         </View>
         <View className="items-center justify-center pr-4">
           <View className="items-center px-2 py-0.5" style={{ backgroundColor: isClosed ? FIELD_COLORS.orange : FIELD_COLORS.teal }}>
-            <Text style={{ color: "#FFFFFF", fontFamily: dateNumberFont, fontSize: 18, lineHeight: 24, includeFontPadding: false }}>
+            <Text style={{ color: "#FFFFFF", ...antonNumberStyle(18) }}>
               {days === 0 ? "D-DAY" : `D-${days}`}
             </Text>
           </View>
           <View className="mt-2 flex-row items-center">
-            <Text className="mr-1 text-[10px]" style={{ color: "#9FB7BB", fontFamily: bodyExtraBoldFont }}>
+            <Text className="mr-1 text-[10px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
               달력
             </Text>
-            <FontAwesome name="long-arrow-right" size={12} color="#9FB7BB" />
+            <FontAwesome name="long-arrow-right" size={12} color={FIELD_COLORS.teal} />
           </View>
         </View>
       </View>

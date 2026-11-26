@@ -1,4 +1,5 @@
 import { ActivityIndicator, Text, TouchableOpacity, View } from "react-native";
+import { FIELD_COLORS } from "@/src/theme/fieldJournal";
 
 type CameraPermissionScreenProps = {
   /** 권한 상태를 아직 모르는 첫 렌더. */
@@ -27,7 +28,7 @@ export const CameraPermissionScreen = ({
       </Text>
       {isBusy ? (
         <View className="mt-6 flex-row items-center rounded-xl bg-white px-6 py-3">
-          <ActivityIndicator color="#0f172a" />
+          <ActivityIndicator color={FIELD_COLORS.ink} />
           <Text className="ml-3 font-semibold text-slate-900">
             {isPermissionLoading ? "권한 상태 확인 중" : "권한 요청 중"}
           </Text>

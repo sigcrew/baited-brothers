@@ -27,12 +27,13 @@ type CatchArchiveCardProps = {
   onMorePress?: () => void;
 };
 
+// 공유 조과 카드와 같은 종이·잉크·청록을 쓴다.
 const CARD_COLORS = {
-  paper: "#F3F0E6",
-  ink: "#0B2940",
-  teal: "#2A7378",
-  orange: "#E95A28",
-  wash: "#E9ECE6",
+  paper: FIELD_COLORS.cream,
+  ink: FIELD_COLORS.ink,
+  teal: FIELD_COLORS.teal,
+  orange: FIELD_COLORS.orange,
+  wash: FIELD_COLORS.photo,
 } as const;
 
 const PAPER_TEXTURE = require("@/assets/images/design/catch-card-paper-texture.png");

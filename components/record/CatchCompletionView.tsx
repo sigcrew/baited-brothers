@@ -294,7 +294,7 @@ export const CatchCompletionView = ({
           }`}
           style={{
             borderColor: FIELD_COLORS.rule,
-            backgroundColor: "#EAF1F2",
+            backgroundColor: FIELD_COLORS.tealWash,
           }}
         >
           {isFirstDiscovery ? <DiscoveryRays /> : null}

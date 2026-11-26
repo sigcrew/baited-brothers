@@ -37,7 +37,7 @@ export const BadgesPanel = ({ insetsBottom, unlockContext, isRefreshing = false,
           <View className="mx-auto h-[148px] w-[148px] items-center justify-center"><FieldBadgeAsset badgeId={item.id} unlocked={unlocked} label={item.title} /></View>
           <View className="mt-2 flex-row items-center"><Text className="text-[17px] font-black" style={{ color: unlocked ? FIELD_COLORS.ink : FIELD_COLORS.muted }}>{item.title}</Text>{unlocked ? null : <FontAwesome name="lock" size={13} color={FIELD_COLORS.muted} style={{ marginLeft: 8 }} />}</View>
           <Text className="mt-1 min-h-[36px] text-xs leading-5" style={{ color: FIELD_COLORS.muted }}>{unlocked ? item.description : "아직 잠겨 있어요"}</Text>
-          <Text className="mt-3 text-[10px]" style={{ color: "#9CB0B3", fontFamily: monoFont }}>MRK-{String(index + 1).padStart(3, "0")}</Text>
+          <Text className="mt-3 text-[10px]" style={{ color: FIELD_COLORS.faint, fontFamily: monoFont }}>MRK-{String(index + 1).padStart(3, "0")}</Text>
         </TouchableOpacity>;
       }}
     />

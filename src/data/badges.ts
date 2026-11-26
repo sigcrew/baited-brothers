@@ -95,7 +95,7 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
     id: "first_catch",
     title: "첫 손맛",
     description: "첫 조과를 기록했어요",
-    accent: "#0F766E",
+    accent: "#17766D",
     category: "CATCH",
     requirement: "조과 1건 기록",
   },

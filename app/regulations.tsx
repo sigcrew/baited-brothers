@@ -42,9 +42,9 @@ import {
   bodyExtraBoldFont,
   bodyFont,
   bodySemiBoldFont,
-  dateNumberFont,
   displayFont,
   monoFont,
+  antonNumberStyle
 } from "@/src/theme/fieldJournal";
 
 const MONTH_ABBR = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
@@ -52,8 +52,6 @@ const WEEKDAY_ABBR = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
 // 금지체장 자 눈금의 끝. 도감 60종 기준 최대 35cm라 여유를 둔다.
 const RULER_MAX_CM = 40;
 const RULER_LABELS = [10, 20, 30];
-const INK_SOFT = "#163C46";
-const INK_MUTED = "#9FB7BB";
 const ORANGE_WASH = "rgba(233, 90, 40, 0.16)";
 const DEFAULT_METHOD = "전장";
 // 한 해 금어기의 어종 이름 칸. "문치가자미 예외"가 한 줄에 들어가는 폭.
@@ -101,7 +99,7 @@ const Stamp = ({ lines, color = FIELD_COLORS.orange }: { lines: string[]; color?
 
 const DayChip = ({ prefix, days, tone }: { prefix: string; days: number; tone: "orange" | "teal" }) => (
   <View className="flex-row items-center px-2" style={{ backgroundColor: tone === "orange" ? FIELD_COLORS.orange : FIELD_COLORS.teal, height: 26 }}>
-    <Text style={{ color: "#FFFFFF", fontFamily: dateNumberFont, fontSize: 16, lineHeight: 22, includeFontPadding: false }}>
+    <Text style={{ color: "#FFFFFF", ...antonNumberStyle(16) }}>
       {days === 0 ? `${prefix}-DAY` : `${prefix}-${days}`}
     </Text>
   </View>
@@ -156,7 +154,8 @@ const ClosedNowCard = ({ entry, onPress }: { entry: ClosedSeasonEntry; onPress: 
       accessibilityLabel={`${fishName(entry.fish)} 금어기, ${formatMonthDay(entry.state.until)}까지`}
       activeOpacity={0.85}
       onPress={onPress}
-      className="mr-3 w-[168px] bg-white"
+      className="mr-3 w-[168px] border bg-white"
+      style={{ borderColor: FIELD_COLORS.ink }}
     >
       <SpeciesThumb fish={entry.fish} width={168} height={120} />
       <View className="px-3 pb-3 pt-2.5">
@@ -183,7 +182,8 @@ const ClosedNowWideCard = ({ entry, onPress }: { entry: ClosedSeasonEntry; onPre
       accessibilityLabel={`${fishName(entry.fish)} 금어기, ${formatMonthDay(entry.state.until)}까지. 규정 보기`}
       activeOpacity={0.85}
       onPress={onPress}
-      className="mt-5 flex-row bg-white"
+      className="mt-5 flex-row border bg-white"
+      style={{ borderColor: FIELD_COLORS.ink }}
     >
       <SpeciesThumb fish={entry.fish} width={132} height={132} />
       <View className="min-w-0 flex-1 justify-between px-4 py-3">
@@ -294,7 +294,7 @@ const groupSizeLimits = (sizes: SizeLimitEntry[]): SizeGroup[] => {
 
 const Ruler = ({ limitCm }: { limitCm: number }) => (
   <View style={{ height: 30 }}>
-    <View className="absolute inset-x-0 top-0 border" style={{ height: 22, borderColor: FIELD_COLORS.ink, backgroundColor: "#FFFDF4" }} />
+    <View className="absolute inset-x-0 top-0 border" style={{ height: 22, borderColor: FIELD_COLORS.ink, backgroundColor: FIELD_COLORS.creamLight }} />
     <View
       className="absolute left-0 top-0"
       style={{ width: `${Math.min(1, limitCm / RULER_MAX_CM) * 100}%`, height: 22, backgroundColor: ORANGE_WASH, borderRightWidth: 2, borderColor: FIELD_COLORS.orange }}
@@ -334,7 +334,7 @@ const SizeGroupRow = ({ group, onOpenFish }: { group: SizeGroup; onOpenFish: (fi
   return (
     <View className="border-b py-4" style={{ borderColor: FIELD_COLORS.rule }}>
       <View className="flex-row items-end">
-        <Text style={{ color: FIELD_COLORS.orange, fontFamily: dateNumberFont, fontSize: 30, lineHeight: 36, includeFontPadding: false }}>
+        <Text style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(30) }}>
           {group.limitLabel}
         </Text>
         <Text className="mb-1 ml-2 text-[13px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
@@ -510,17 +510,17 @@ const RegulationsScreen = () => {
         </View>
 
         {/* 지금 금어기 */}
-        <View className="px-5 pb-7 pt-6" style={{ backgroundColor: FIELD_COLORS.ink }}>
+        <View className="px-5 pb-7 pt-6" style={{ backgroundColor: FIELD_COLORS.cream, borderTopWidth: 1, borderBottomWidth: 1, borderColor: FIELD_COLORS.ink }}>
           <View className="flex-row items-start justify-between">
             <View>
-              <Text className="text-[10px] tracking-[1.8px]" style={{ color: INK_MUTED, fontFamily: monoFont }}>
+              <Text className="text-[10px] tracking-[1.8px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>
                 {MONTH_ABBR[today.month - 1]} {String(today.day).padStart(2, "0")} · {weekday}
               </Text>
               {isLoading ? (
-                <ActivityIndicator className="mt-6 self-start" color="#FFFFFF" />
+                <ActivityIndicator className="mt-6 self-start" color={FIELD_COLORS.ink} />
               ) : (
                 <FieldDateLine
-                  color="#FFFFFF"
+                  color={closedNow.length > 0 ? FIELD_COLORS.orange : FIELD_COLORS.ink}
                   numberSize={92}
                   unitSize={34}
                   lineHeightRatio={1.1}
@@ -531,18 +531,18 @@ const RegulationsScreen = () => {
                   ]}
                 />
               )}
-              <Text className="mt-1 text-[22px]" style={{ color: "#FFFFFF", fontFamily: displayFont }}>
+              <Text className="mt-1 text-[22px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
                 지금 금어기
               </Text>
             </View>
             <View className="mt-4">
-              <Stamp lines={closedNow.length > 0 ? ["CLOSED", "NOW"] : ["ALL", "CLEAR"]} color={closedNow.length > 0 ? FIELD_COLORS.orange : "#6FD3C4"} />
+              <Stamp lines={closedNow.length > 0 ? ["CLOSED", "NOW"] : ["ALL", "CLEAR"]} color={closedNow.length > 0 ? FIELD_COLORS.orange : FIELD_COLORS.teal} />
             </View>
           </View>
 
           {error && regulations.length === 0 ? (
-            <TouchableOpacity onPress={onRefresh} className="mt-5 border px-4 py-3" style={{ borderColor: "#3B5D66" }}>
-              <Text className="text-[13px]" style={{ color: "#FFFFFF", fontFamily: bodySemiBoldFont }}>
+            <TouchableOpacity onPress={onRefresh} className="mt-5 border px-4 py-3" style={{ borderColor: FIELD_COLORS.rule, backgroundColor: FIELD_COLORS.paper }}>
+              <Text className="text-[13px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>
                 규정 정보를 불러오지 못했습니다 · 눌러서 다시 시도
               </Text>
             </TouchableOpacity>
@@ -555,7 +555,7 @@ const RegulationsScreen = () => {
               ))}
             </ScrollView>
           ) : !isLoading ? (
-            <Text className="mt-4 text-[14px] leading-6" style={{ color: "#D5E3E5", fontFamily: bodyFont }}>
+            <Text className="mt-4 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
               지금은 도감 60종 중 금어기인 어종이 없어요.
               {nextUp && nextUp.state.kind === "open" ? ` 다음은 ${fishName(nextUp.fish)}, ${nextUp.state.startsInDays}일 뒤 시작합니다.` : ""}
             </Text>
@@ -563,7 +563,7 @@ const RegulationsScreen = () => {
 
           {upcoming.length > 0 ? (
             <View className="mt-6">
-              <Text className="mb-2 text-[10px] tracking-[1.8px]" style={{ color: INK_MUTED, fontFamily: monoFont }}>
+              <Text className="mb-2 text-[10px] tracking-[1.8px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>
                 COMING UP · 45 DAYS
               </Text>
               {upcoming.map((entry) =>
@@ -574,13 +574,13 @@ const RegulationsScreen = () => {
                     accessibilityLabel={`${fishName(entry.fish)} ${entry.state.startsInDays}일 뒤 금어기 시작. 규정 보기`}
                     onPress={() => setSheetFish(entry.fish)}
                     className="flex-row items-center border-t py-3"
-                    style={{ borderColor: INK_SOFT }}
+                    style={{ borderColor: FIELD_COLORS.rule }}
                   >
                     <DayChip prefix="D" days={entry.state.startsInDays} tone="teal" />
-                    <Text className="ml-3 flex-1 text-[15px]" style={{ color: "#FFFFFF", fontFamily: bodyExtraBoldFont }}>
+                    <Text className="ml-3 flex-1 text-[15px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
                       {fishName(entry.fish)}
                     </Text>
-                    <Text className="text-[12px]" style={{ color: INK_MUTED, fontFamily: bodySemiBoldFont }}>
+                    <Text className="text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
                       {isAnnouncedWindow(entry.regulation) ? announcedRangeLabel(entry.regulation) : `${formatMonthDay(entry.state.from)} 시작`}
                     </Text>
                   </TouchableOpacity>

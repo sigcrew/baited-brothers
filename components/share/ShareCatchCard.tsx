@@ -8,6 +8,7 @@ import {
   type ShareCatchData,
 } from "@/src/lib/shareCard";
 import {
+  FIELD_COLORS,
   bodyExtraBoldFont,
   bodyFont,
   displayFont,
@@ -15,11 +16,11 @@ import {
 } from "@/src/theme/fieldJournal";
 
 const COLORS = {
-  paper: "#F7F3E8",
-  ink: "#082F4D",
-  teal: "#087E7D",
-  orange: "#E85F25",
-  photo: "#DCE8E7",
+  paper: FIELD_COLORS.cream,
+  ink: FIELD_COLORS.ink,
+  teal: FIELD_COLORS.teal,
+  orange: FIELD_COLORS.orange,
+  photo: FIELD_COLORS.photo,
 };
 
 const BRAND_ICON = require("@/assets/images/card-app-icon-transparent.png");
@@ -288,12 +289,12 @@ export const ShareCatchCard = ({
                   나도 승선하기
                 </Text>
                 <FontAwesome name="arrow-right" size={px(14)} color={COLORS.orange} style={{ marginLeft: px(7) }} />
-                <View style={{ marginLeft: "auto", padding: px(2), borderWidth: px(1), borderColor: COLORS.ink, backgroundColor: "#FFFDF5" }}>
+                <View style={{ marginLeft: "auto", padding: px(2), borderWidth: px(1), borderColor: COLORS.ink, backgroundColor: FIELD_COLORS.creamLight }}>
                   <QRCode
                     value={SHARE_JOIN_URL}
                     size={px(39)}
                     color={COLORS.ink}
-                    backgroundColor="#FFFDF5"
+                    backgroundColor={FIELD_COLORS.creamLight}
                     ecl="M"
                   />
                 </View>

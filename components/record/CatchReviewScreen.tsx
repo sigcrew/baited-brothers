@@ -422,7 +422,7 @@ export const CatchReviewScreen = ({
   const insets = useSafeAreaInsets();
   const hasSelection = Boolean(selectedFish || customSpeciesName);
   return (
-    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1 bg-[#F4F7F8]">
+    <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
       <View
         className="flex-row items-center justify-between border-b bg-white px-4 pb-3"
         style={{ paddingTop: insets.top + 10, borderBottomColor: FIELD_COLORS.rule }}
@@ -461,7 +461,7 @@ export const CatchReviewScreen = ({
           </Text>
         </View>
         {hasSelection ? (
-          <View className="mt-4 border p-4" style={{ borderColor: FIELD_COLORS.teal, backgroundColor: "#EAF4F1" }}>
+          <View className="mt-4 border p-4" style={{ borderColor: FIELD_COLORS.teal, backgroundColor: FIELD_COLORS.tealWash }}>
             <View className="flex-row items-start justify-between">
               <View className="flex-1">
                 <Text className="text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>

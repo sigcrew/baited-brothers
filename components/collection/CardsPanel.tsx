@@ -316,7 +316,7 @@ export const CardsPanel = ({
   if (isLoading) {
     return (
       <View className="flex-1 items-center justify-center">
-        <ActivityIndicator size="large" color="#0f766e" />
+        <ActivityIndicator size="large" color={FIELD_COLORS.teal} />
       </View>
     );
   }
@@ -343,7 +343,7 @@ export const CardsPanel = ({
           <RefreshControl
             refreshing={isRefreshing}
             onRefresh={onRefresh}
-            tintColor="#0f766e"
+            tintColor={FIELD_COLORS.teal}
           />
         }
         ListHeaderComponent={

@@ -7,6 +7,7 @@ import {
 } from "react-native";
 import { router, useLocalSearchParams } from "expo-router";
 import { useAuth } from "@/src/contexts/AuthContext";
+import { FIELD_COLORS } from "@/src/theme/fieldJournal";
 
 type GoogleAuthParams = {
   "#": string | string[];
@@ -86,7 +87,7 @@ const GoogleAuthCallbackScreen = () => {
         </>
       ) : (
         <>
-          <ActivityIndicator size="large" color="#047857" />
+          <ActivityIndicator size="large" color={FIELD_COLORS.teal} />
           <Text className="mt-4 text-gray-600">
             Google 로그인을 완료하는 중입니다.
           </Text>

@@ -230,7 +230,7 @@ const CollectionScreen = () => {
                 >
                   <Text
                     className="text-base font-semibold"
-                    style={{ color: isActive ? FIELD_COLORS.teal : "#4B4F50" }}
+                    style={{ color: isActive ? FIELD_COLORS.teal : FIELD_COLORS.inactive }}
                   >
                     {label}
                   </Text>

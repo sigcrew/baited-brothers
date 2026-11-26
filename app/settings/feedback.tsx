@@ -100,7 +100,7 @@ export default function FeedbackScreen() {
                   borderColor: selected
                     ? FIELD_COLORS.teal
                     : FIELD_COLORS.rule,
-                  backgroundColor: selected ? "#EAF4F1" : "#fff",
+                  backgroundColor: selected ? FIELD_COLORS.tealWash : "#fff",
                 }}
               >
                 <Text

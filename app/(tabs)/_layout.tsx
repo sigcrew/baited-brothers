@@ -13,7 +13,7 @@ const TabLayout = () => {
     <Tabs
       screenOptions={{
         tabBarActiveTintColor: FIELD_COLORS.teal,
-        tabBarInactiveTintColor: "#4B5D61",
+        tabBarInactiveTintColor: FIELD_COLORS.inactive,
         headerShown: false,
         tabBarStyle,
         tabBarIconStyle: { marginTop: 1, marginBottom: tabBarIconMarginBottom },

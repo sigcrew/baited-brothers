@@ -19,7 +19,7 @@ import { getField60Illustration } from "@/src/data/field60Illustrations";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import Svg, { Circle, Path } from "react-native-svg";
 import { getFishCardGuide, getLockedFishHint, scientificBinomial } from "@/src/lib/fishCardGuide";
-import { FIELD_COLORS, bodyExtraBoldFont, monoFont } from "@/src/theme/fieldJournal";
+import { FIELD_COLORS, antonNumberStyle, bodyExtraBoldFont, dateNumberFont, monoFont } from "@/src/theme/fieldJournal";
 
 const CATEGORIES: (CatalogGroup | null)[] = [null, ...CATALOG_GROUPS];
 
@@ -268,9 +268,16 @@ export const EncyclopediaPanel = ({
       <View className="px-5 pb-3 pt-5" style={{ backgroundColor: FIELD_COLORS.foam }}>
         <View className="flex-row items-end justify-between">
           <View>
-            <Text className="text-[36px] font-black" style={{ color: FIELD_COLORS.ink }}>
-              {progressLabel}
-            </Text>
+            {totalFishCount > 0 ? (
+              <Text style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(44) }}>
+                {unlockedCount}
+                <Text style={{ color: FIELD_COLORS.ink, fontFamily: dateNumberFont, fontSize: 26 }}> / {totalFishCount}</Text>
+              </Text>
+            ) : (
+              <Text className="text-[22px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                {progressLabel}
+              </Text>
+            )}
           </View>
           <Text className="text-[10px] tracking-[1px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>FIELD 60 · V1</Text>
         </View>
@@ -285,17 +292,17 @@ export const EncyclopediaPanel = ({
             accessibilityRole="button"
             accessibilityLabel="금어기·금지체장 달력 열기"
             onPress={onOpenRegulations}
-            className="mt-4 flex-row items-center px-4 py-3"
-            style={{ backgroundColor: FIELD_COLORS.ink }}
+            className="mt-4 flex-row items-center border px-4 py-3"
+            style={{ borderColor: FIELD_COLORS.orange, backgroundColor: FIELD_COLORS.paper }}
           >
             <FontAwesome name="calendar-times-o" size={15} color={FIELD_COLORS.orange} />
-            <Text className="ml-2.5 flex-1 text-[14px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>
+            <Text className="ml-2.5 flex-1 text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
               금어기·금지체장 달력
             </Text>
-            <Text className="mr-2 text-[9px] tracking-[1.2px]" style={{ color: "#9FB7BB", fontFamily: monoFont }}>
+            <Text className="mr-2 text-[9px] tracking-[1.2px]" style={{ color: FIELD_COLORS.orange, fontFamily: monoFont }}>
               CLOSED SEASON
             </Text>
-            <FontAwesome name="long-arrow-right" size={14} color="#FFFFFF" />
+            <FontAwesome name="long-arrow-right" size={14} color={FIELD_COLORS.orange} />
           </TouchableOpacity>
         ) : null}
 
@@ -333,7 +340,7 @@ export const EncyclopediaPanel = ({
       <View className="flex-1 px-5">
         {isLoading ? (
           <View className="flex-1 items-center justify-center">
-            <ActivityIndicator size="large" color="#0f766e" />
+            <ActivityIndicator size="large" color={FIELD_COLORS.teal} />
           </View>
         ) : error && fishes.length === 0 ? (
           <View className="flex-1 items-center justify-center px-4">
@@ -369,7 +376,7 @@ export const EncyclopediaPanel = ({
               <RefreshControl
                 refreshing={isRefreshing}
                 onRefresh={handleRefresh}
-                tintColor="#0f766e"
+                tintColor={FIELD_COLORS.teal}
               />
             }
           />

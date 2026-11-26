@@ -18,7 +18,7 @@ export const FishingMap = ({ points, onSelectPoint, onSelectCoordinate }: Fishin
       accessibilityLabel="나의 조과 위치 지도 미리보기"
       className="flex-1 overflow-hidden"
       onLayout={(event) => setSize(event.nativeEvent.layout)}
-      style={{ backgroundColor: "#DCECEF" }}
+      style={{ backgroundColor: FIELD_COLORS.photo }}
     >
     <Pressable
       accessibilityRole="button"
@@ -49,7 +49,7 @@ export const FishingMap = ({ points, onSelectPoint, onSelectCoordinate }: Fishin
     ))}
     <View
       className="absolute -right-10 bottom-[-25%] h-[95%] w-[58%] border-l"
-      style={{ backgroundColor: "#F3F0E8", borderColor: FIELD_COLORS.rule, transform: [{ rotate: "8deg" }] }}
+      style={{ backgroundColor: FIELD_COLORS.cream, borderColor: FIELD_COLORS.rule, transform: [{ rotate: "8deg" }] }}
     />
     <Text
       className="absolute left-5 top-5 text-[10px] tracking-[1.4px]"

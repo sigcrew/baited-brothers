@@ -296,7 +296,7 @@ export const TripFormModal = ({
             className="mt-3 border px-4"
             style={{
               borderColor: selectedPlace ? FIELD_COLORS.teal : FIELD_COLORS.rule,
-              backgroundColor: selectedPlace ? "#EDF7F5" : FIELD_COLORS.foam,
+              backgroundColor: selectedPlace ? FIELD_COLORS.tealWash : FIELD_COLORS.foam,
               paddingVertical: 14,
             }}
           >

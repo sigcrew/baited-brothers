@@ -43,7 +43,7 @@ const speciesPairs = [
 const groups = [
   ["VOYAGE", "#0B2730", voyage],
   ["FIELD NOTE", "#E95A28", field],
-  ["CATCH", "#0F766E", catchEntries],
+  ["CATCH", "#17766D", catchEntries],
   ["SPECIMEN", "#17766D", specimens],
 ] as const;
 

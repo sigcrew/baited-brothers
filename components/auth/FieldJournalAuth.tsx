@@ -187,7 +187,7 @@ export const AuthTextField = ({ label, secure = false, first = false, ...inputPr
             paddingVertical: 0,
             textAlignVertical: "center",
           } as never}
-          placeholderTextColor="#93A2A5"
+          placeholderTextColor={FIELD_COLORS.faint}
           secureTextEntry={secure && !visible}
           {...inputProps}
           onFocus={(event) => {

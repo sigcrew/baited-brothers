@@ -143,7 +143,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
           {conditions?.tides.length ? (
             <ScrollView horizontal showsHorizontalScrollIndicator={false} className="mt-2" contentContainerStyle={{ gap: 6 }}>
               {conditions.tides.map((tide) => (
-                <View key={`${tide.type}:${tide.at}`} className="flex-row items-center px-2 py-1" style={{ backgroundColor: tide.type === "high" ? "#E6F5F2" : FIELD_COLORS.locked }}>
+                <View key={`${tide.type}:${tide.at}`} className="flex-row items-center px-2 py-1" style={{ backgroundColor: tide.type === "high" ? FIELD_COLORS.tealWash : FIELD_COLORS.locked }}>
                   <Text className="text-[9px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
                     {tide.type === "high" ? "만조" : "간조"} {formatClock(tide.at)}
                   </Text>
@@ -195,7 +195,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
             </>
           ) : !isLoggedIn ? (
             <TouchableOpacity accessibilityRole="button" accessibilityLabel="로그인하고 수온·물때 보기" onPress={onLogin} className="flex-row items-center">
-              <View className="border px-2 py-1" style={{ borderColor: FIELD_COLORS.teal, backgroundColor: "#E8F3F1" }}>
+              <View className="border px-2 py-1" style={{ borderColor: FIELD_COLORS.teal, backgroundColor: FIELD_COLORS.tealWash }}>
                 <Text className="text-[10px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>로그인 필요</Text>
               </View>
               <Text className="ml-2 text-[11px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>로그인하면 수온·물때를 볼 수 있습니다</Text>
@@ -207,7 +207,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
             </View>
           ) : (
             <TouchableOpacity accessibilityRole="button" onPress={onRefetch} className="flex-row items-center">
-              <View className="border px-2 py-1" style={{ borderColor: FIELD_COLORS.orange, backgroundColor: "#FFF0E9" }}>
+              <View className="border px-2 py-1" style={{ borderColor: FIELD_COLORS.orange, backgroundColor: FIELD_COLORS.orangeWash }}>
                 <Text className="text-[10px]" style={{ color: FIELD_COLORS.orange, fontFamily: bodyExtraBoldFont }}>
                   {error ? "불러오기 실패" : "관측 자료 없음"}
                 </Text>
@@ -333,7 +333,7 @@ export const PlaceInfoSheet = ({
                 disabled={favoriteSaving}
                 onPress={onToggleFavorite}
                 className="mb-2 h-9 w-9 items-center justify-center border"
-                style={{ borderColor: isFavorite ? FIELD_COLORS.orange : FIELD_COLORS.rule, backgroundColor: isFavorite ? "#FFF0E9" : "#FFFFFF" }}
+                style={{ borderColor: isFavorite ? FIELD_COLORS.orange : FIELD_COLORS.rule, backgroundColor: isFavorite ? FIELD_COLORS.orangeWash : "#FFFFFF" }}
               >
                 {favoriteSaving
                   ? <ActivityIndicator size="small" color={FIELD_COLORS.orange} />
@@ -361,7 +361,7 @@ export const PlaceInfoSheet = ({
                 </View>
               ) : null}
               {conditionsStale ? (
-                <View className="mt-1 px-2 py-1" style={{ backgroundColor: "#FFF0E9" }}>
+                <View className="mt-1 px-2 py-1" style={{ backgroundColor: FIELD_COLORS.orangeWash }}>
                   <Text className="text-[9px]" style={{ color: FIELD_COLORS.orange, fontFamily: bodySemiBoldFont }}>저장된 관측값</Text>
                 </View>
               ) : null}
