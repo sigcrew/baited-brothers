@@ -34,6 +34,8 @@ export const ANALYTICS_EVENT_NAMES = [
   "trip_completed",
   "trip_canceled",
   "trip_deleted",
+  "year_stats_viewed",
+  "year_stats_shared",
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];

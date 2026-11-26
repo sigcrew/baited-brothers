@@ -73,3 +73,21 @@ describe("failureDiagnostics", () => {
     expect(failureDiagnostics(new TypeError("Network request failed")).error_name).toBe("TypeError");
   });
 });
+
+describe("analytics event allow-list migration", () => {
+  it("lists exactly the events the app can send, so none are silently rejected", () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const fs = require("fs") as typeof import("fs");
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const path = require("path") as typeof import("path");
+    const dir = path.join(__dirname, "../../../supabase/migrations");
+    const latest = fs
+      .readdirSync(dir)
+      .filter((name) => fs.readFileSync(path.join(dir, name), "utf8").includes("analytics_events_event_name_check check"))
+      .sort()
+      .pop()!;
+    const sql = fs.readFileSync(path.join(dir, latest), "utf8");
+    const allowed = [...sql.matchAll(/^\s+'([a-z_]+)',?$/gm)].map((match) => match[1]);
+    expect([...allowed].sort()).toEqual([...ANALYTICS_EVENT_NAMES].sort());
+  });
+});

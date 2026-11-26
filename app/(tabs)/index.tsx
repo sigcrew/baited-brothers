@@ -37,6 +37,7 @@ import { TripFormModal } from "@/components/trips/TripFormModal";
 import { TAB_BAR_HEIGHT } from "@/src/theme/tabBar";
 import { ClosedSeasonBanner } from "@/components/home/ClosedSeasonBanner";
 import { useRegulationSummary } from "@/src/hooks/useFishRegulations";
+import { yearReviewWindow } from "@/src/lib/yearStats";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { chooseTripCompletion } from "@/src/lib/tripCompletion";
 import { formatCountdown, pickNextTrip, tripCountdown } from "@/src/lib/tripSchedule";
@@ -123,6 +124,7 @@ const HomeScreen = () => {
   } = useFishingTrips({ syncReminders: true });
   const { catches, isLoading: catchesLoading, error: catchesError } = useUserCatches();
   const regulationSummary = useRegulationSummary();
+  const yearReview = yearReviewWindow();
   const { fishes: catalogFishes } = useFishes();
   const heroSeason = pickSeasonalSpecies(catalogFishes);
 
@@ -411,6 +413,26 @@ const HomeScreen = () => {
             <Text className="ml-4 flex-1 text-xl text-white" style={{ fontFamily: bodyExtraBoldFont }}>현장에서 기록하기</Text>
             <FontAwesome name="long-arrow-right" size={28} color="white" />
           </TouchableOpacity>
+          {yearReview && isLoggedIn ? (
+            <TouchableOpacity
+              accessibilityRole="button"
+              accessibilityLabel={`${yearReview.year}년 나의 낚시 돌아보기`}
+              activeOpacity={0.88}
+              onPress={() => router.push({ pathname: "/year-stats", params: { year: String(yearReview.year) } })}
+              className="mt-3 flex-row items-center border-2 bg-white px-4 py-3.5"
+              style={{ borderColor: FIELD_COLORS.ink }}
+            >
+              <View className="flex-1">
+                <Text className="text-[9px] tracking-[1.6px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
+                  ANNUAL FIELD LOG
+                </Text>
+                <Text className="mt-0.5 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
+                  {yearReview.year} 나의 낚시 돌아보기
+                </Text>
+              </View>
+              <FontAwesome name="long-arrow-right" size={20} color={FIELD_COLORS.ink} />
+            </TouchableOpacity>
+          ) : null}
           {regulationSummary.closedNow.length > 0 || regulationSummary.nextUp ? (
             <View className="mt-3">
               <ClosedSeasonBanner

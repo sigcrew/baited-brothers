@@ -15,7 +15,10 @@ import {
   isBadgeUnlocked,
 } from "@/src/data/badges";
 import { formatMemberSince, pickDisplayName } from "@/src/lib/userProfile";
-import { FIELD_COLORS, bodyExtraBoldFont, bodyFont, bodySemiBoldFont, monoFont } from "@/src/theme/fieldJournal";
+import { kstYearMonth } from "@/src/lib/yearStats";
+import { FIELD_COLORS, antonNumberStyle, bodyExtraBoldFont, bodyFont, bodySemiBoldFont, monoFont } from "@/src/theme/fieldJournal";
+
+const YEAR_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
 
 const PROFILE_IMAGE = require("@/assets/images/adaptive-icon-baited.png");
 
@@ -60,6 +63,7 @@ const ProfileScreen = () => {
   const router = useRouter();
   const { session, signOut } = useAuth();
   const { catches, unlockedFishIds } = useUserCatches();
+  const currentYear = kstYearMonth(Date.now()).year;
   const { trips } = useFishingTrips();
   const avatarUrl = useUserAvatar();
   const { confirm } = useFieldNotice();
@@ -143,10 +147,50 @@ const ProfileScreen = () => {
             }
           >
             <Text className="text-sm font-semibold" style={{ color: FIELD_COLORS.ink }}>{label}</Text>
-            <Text className="mt-1 text-[40px] font-black" style={{ color: FIELD_COLORS.ink }}>{value}</Text>
+            <Text style={{ color: FIELD_COLORS.ink, ...antonNumberStyle(40) }}>{value}</Text>
           </TouchableOpacity>
         ))}
       </View>
+      ) : null}
+      {session ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel={`${currentYear}년 한 해 낚시 기록 보기`}
+          activeOpacity={0.88}
+          onPress={() => router.push("/year-stats")}
+          className="mb-5 flex-row items-stretch border"
+          style={{ borderColor: FIELD_COLORS.ink, backgroundColor: FIELD_COLORS.cream }}
+        >
+          {/* 공유 카드와 같은 새벽 바다 사진에 연도를 얹어 한 해 카드로 이어지는 걸 보여 준다. */}
+          <View className="w-[88px] items-center justify-end overflow-hidden pb-1.5" style={{ backgroundColor: FIELD_COLORS.photo }}>
+            <Image source={YEAR_COVER} resizeMode="cover" style={{ position: "absolute", width: "100%", height: "100%" }} />
+            <Text
+              style={{
+                color: FIELD_COLORS.cream,
+                ...antonNumberStyle(26),
+                textShadowColor: "rgba(11,39,48,0.55)",
+                textShadowOffset: { width: 0, height: 1 },
+                textShadowRadius: 6,
+              }}
+            >
+              {currentYear}
+            </Text>
+          </View>
+          <View className="flex-1 px-4 py-3.5">
+            <Text className="text-[10px] tracking-[1.6px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
+              FISHING YEAR IN REVIEW
+            </Text>
+            <Text className="mt-1 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+              {currentYear} 나의 낚시 돌아보기
+            </Text>
+            <Text className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              출조·조과·최대어를 한 장의 카드로
+            </Text>
+          </View>
+          <View className="justify-center pr-4">
+            <FontAwesome name="long-arrow-right" size={20} color={FIELD_COLORS.ink} />
+          </View>
+        </TouchableOpacity>
       ) : null}
       {session ? <ArchiveRule /> : null}
       {session ? (
