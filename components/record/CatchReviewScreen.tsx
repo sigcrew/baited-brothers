@@ -19,12 +19,74 @@ import { captureLocationLabel, type RecordCapture } from "@/src/lib/recordFlow";
 import { getField60Illustration } from "@/src/data/field60Illustrations";
 import { RecognitionContributionCard } from "@/components/record/RecognitionContributionCard";
 import { scientificBinomial } from "@/src/lib/fishCardGuide";
-import { withRoParticle } from "@/src/lib/korean";
-import { FIELD_COLORS, bodyExtraBoldFont, bodyFont, monoFont } from "@/src/theme/fieldJournal";
+import { withRoParticle, withTopicParticle } from "@/src/lib/korean";
+import { FIELD_COLORS, bodyExtraBoldFont, bodyFont, bodySemiBoldFont, monoFont } from "@/src/theme/fieldJournal";
+import { formatMonthDayKo, type CatchRegulationVerdict } from "@/src/lib/fishRegulations";
 
 export type CandidateRow = { candidate: FishRecognitionCandidate; fish: Fish };
 /** 크기 칸을 채운 출처: 사진 속 계측자(AI가 읽음) 또는 iPhone AR 측정. */
 export type SizeSource = "ruler" | "ar";
+
+/** 고른 어종의 금어기·금지체장 판정(조과 기록 화면용). */
+export type CatchRegulationNotice = CatchRegulationVerdict & { fishName: string };
+
+const formatLimit = (value: number) => (Number.isInteger(value) ? String(value) : value.toFixed(1));
+
+/**
+ * 금어기이거나 금지체장 이하이면 도장처럼 눈에 띄는 방생 안내, 아니면 크기 칸 아래 한 줄 기준을 보여 준다.
+ * 저장은 막지 않는다(놓아 준 기록도 남길 수 있다).
+ */
+const RegulationNotice = ({ notice }: { notice: CatchRegulationNotice }) => {
+  const method = notice.measurementMethod ?? "전장";
+  const reasons: string[] = [];
+  if (notice.closedUntil) {
+    reasons.push(`${withTopicParticle(notice.fishName)} ${formatMonthDayKo(notice.closedUntil)}까지 금어기예요.`);
+  }
+  if (notice.isUnderSize && notice.minSizeCm != null) {
+    reasons.push(`${method} ${formatLimit(notice.minSizeCm)}cm 이하는 금지체장이에요.`);
+  }
+  if (reasons.length === 0) return null;
+  return (
+    <View
+      accessibilityRole="alert"
+      className="mb-5 flex-row items-center border-2 bg-white px-4 py-4"
+      style={{ borderColor: FIELD_COLORS.orange }}
+    >
+      <View className="mr-4 items-center border-2 px-2 py-1" style={{ borderColor: FIELD_COLORS.orange, transform: [{ rotate: "-10deg" }] }}>
+        <Text className="text-[10px] tracking-[1.6px]" style={{ color: FIELD_COLORS.orange, fontFamily: monoFont }}>
+          RELEASE
+        </Text>
+      </View>
+      <View className="min-w-0 flex-1">
+        <Text className="text-[16px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+          방생 대상이에요
+        </Text>
+        <Text className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          {reasons.join(" ")} 놓아 준 기록도 남길 수 있어요.
+        </Text>
+      </View>
+    </View>
+  );
+};
+
+const SizeLimitHint = ({ notice }: { notice: CatchRegulationNotice }) => {
+  if (notice.minSizeCm == null) return null;
+  const method = notice.measurementMethod ?? "전장";
+  const limit = formatLimit(notice.minSizeCm);
+  if (notice.isUnderSize === false) {
+    return (
+      <Text className="mt-2 text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>
+        금지체장 {limit}cm 초과 · 가져가도 되는 크기예요
+      </Text>
+    );
+  }
+  if (notice.isUnderSize === true) return null;
+  return (
+    <Text className="mt-2 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      {notice.fishName} 금지체장 · {method} {limit}cm 이하는 방생
+    </Text>
+  );
+};
 
 type RecognitionStatusCardProps = {
   isRecognizing: boolean;
@@ -178,6 +240,7 @@ type CatchDetailsFormProps = {
   sizeSource?: SizeSource | null;
   /** iPhone AR 측정을 쓸 수 있을 때만 넘긴다. */
   onMeasureWithAr?: () => void;
+  regulation?: CatchRegulationNotice | null;
   memo: string;
   isSaving: boolean;
   onSizeChange: (value: string) => void;
@@ -194,6 +257,7 @@ export const CatchDetailsForm = ({
   sizeError,
   sizeSource = null,
   onMeasureWithAr,
+  regulation = null,
   memo,
   isSaving,
   onSizeChange,
@@ -222,6 +286,7 @@ export const CatchDetailsForm = ({
         </Text>
       </View>
     ) : null}
+    {regulation ? <RegulationNotice notice={regulation} /> : null}
     <View className="flex-row items-center justify-between">
       <Text className="text-sm font-medium text-slate-700">크기(cm, 선택)</Text>
       {onMeasureWithAr ? (
@@ -260,6 +325,7 @@ export const CatchDetailsForm = ({
           : "AR로 잰 값입니다. 맞는지 확인해 주세요."}
       </Text>
     ) : null}
+    {regulation && !sizeError ? <SizeLimitHint notice={regulation} /> : null}
     <Text className="mt-4 text-sm font-medium text-slate-700">메모(선택)</Text>
     <View className="mt-2 min-h-[88px] rounded-xl border border-slate-200 bg-white px-4 py-3">
       <TextInput
@@ -308,7 +374,14 @@ type CatchReviewScreenProps = {
   };
   selectedFish: Fish | null;
   customSpeciesName: string | null;
-  form: { size: string; sizeError: string | null; sizeSource?: SizeSource | null; memo: string; isSaving: boolean };
+  form: {
+    size: string;
+    sizeError: string | null;
+    sizeSource?: SizeSource | null;
+    regulation?: CatchRegulationNotice | null;
+    memo: string;
+    isSaving: boolean;
+  };
   onBack: () => void;
   onChangePhoto: () => void;
   onSelectFish: (fish: Fish) => void;
@@ -456,6 +529,7 @@ export const CatchReviewScreen = ({
             size={form.size}
             sizeError={form.sizeError}
             sizeSource={form.sizeSource}
+            regulation={form.regulation}
             onMeasureWithAr={onMeasureWithAr}
             memo={form.memo}
             isSaving={form.isSaving}

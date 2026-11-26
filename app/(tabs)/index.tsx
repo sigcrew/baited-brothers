@@ -35,6 +35,8 @@ import { ArchiveTabHeader } from "@/components/design/ArchiveTabHeader";
 import { TripCoverActionSheet } from "@/components/trips/TripCoverActionSheet";
 import { TripFormModal } from "@/components/trips/TripFormModal";
 import { TAB_BAR_HEIGHT } from "@/src/theme/tabBar";
+import { ClosedSeasonBanner } from "@/components/home/ClosedSeasonBanner";
+import { useRegulationSummary } from "@/src/hooks/useFishRegulations";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { formatCountdown, pickNextTrip, tripCountdown } from "@/src/lib/tripSchedule";
 import {
@@ -119,6 +121,7 @@ const HomeScreen = () => {
     markDone,
   } = useFishingTrips({ syncReminders: true });
   const { catches } = useUserCatches();
+  const regulationSummary = useRegulationSummary();
   const { fishes: catalogFishes } = useFishes();
   const heroSeason = pickSeasonalSpecies(catalogFishes);
 
@@ -405,6 +408,15 @@ const HomeScreen = () => {
             <Text className="ml-4 flex-1 text-xl text-white" style={{ fontFamily: bodyExtraBoldFont }}>현장에서 기록하기</Text>
             <FontAwesome name="long-arrow-right" size={28} color="white" />
           </TouchableOpacity>
+          {regulationSummary.closedNow.length > 0 || regulationSummary.nextUp ? (
+            <View className="mt-3">
+              <ClosedSeasonBanner
+                closedNow={regulationSummary.closedNow}
+                nextUp={regulationSummary.nextUp}
+                onPress={() => router.push("/regulations")}
+              />
+            </View>
+          ) : null}
         </View>
         {pendingCatches.length > 0 ? (
           <View className="mt-3 bg-white px-4 py-5">

@@ -19,7 +19,7 @@ import { getField60Illustration } from "@/src/data/field60Illustrations";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import Svg, { Circle, Path } from "react-native-svg";
 import { getFishCardGuide, getLockedFishHint, scientificBinomial } from "@/src/lib/fishCardGuide";
-import { FIELD_COLORS, monoFont } from "@/src/theme/fieldJournal";
+import { FIELD_COLORS, bodyExtraBoldFont, monoFont } from "@/src/theme/fieldJournal";
 
 const CATEGORIES: (CatalogGroup | null)[] = [null, ...CATALOG_GROUPS];
 
@@ -116,6 +116,8 @@ type EncyclopediaPanelProps = {
   onRefreshAll?: () => void;
   onRetry: () => void;
   onOpenFish: (fishId: string) => void;
+  /** 금어기 달력으로 가는 링크. 넘기지 않으면 숨긴다. */
+  onOpenRegulations?: () => void;
 };
 
 const FishRow = ({
@@ -238,6 +240,7 @@ export const EncyclopediaPanel = ({
   onRefreshAll,
   onRetry,
   onOpenFish,
+  onOpenRegulations,
 }: EncyclopediaPanelProps) => {
   const [selectedCategory, setSelectedCategory] = useState<CatalogGroup | null>(null);
 
@@ -277,6 +280,24 @@ export const EncyclopediaPanel = ({
             style={{ width: `${progressRatio * 100}%`, backgroundColor: FIELD_COLORS.teal }}
           />
         </View>
+        {onOpenRegulations ? (
+          <TouchableOpacity
+            accessibilityRole="button"
+            accessibilityLabel="금어기·금지체장 달력 열기"
+            onPress={onOpenRegulations}
+            className="mt-4 flex-row items-center px-4 py-3"
+            style={{ backgroundColor: FIELD_COLORS.ink }}
+          >
+            <FontAwesome name="calendar-times-o" size={15} color={FIELD_COLORS.orange} />
+            <Text className="ml-2.5 flex-1 text-[14px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>
+              금어기·금지체장 달력
+            </Text>
+            <Text className="mr-2 text-[9px] tracking-[1.2px]" style={{ color: "#9FB7BB", fontFamily: monoFont }}>
+              CLOSED SEASON
+            </Text>
+            <FontAwesome name="long-arrow-right" size={14} color="#FFFFFF" />
+          </TouchableOpacity>
+        ) : null}
 
         <ScrollView
           horizontal

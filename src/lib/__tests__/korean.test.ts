@@ -1,4 +1,4 @@
-import { withRoParticle } from "@/src/lib/korean";
+import { withRoParticle, withTopicParticle } from "@/src/lib/korean";
 
 describe("withRoParticle", () => {
   it("uses 로 after a vowel or ㄹ and 으로 after other finals", () => {
@@ -12,5 +12,13 @@ describe("withRoParticle", () => {
     expect(withRoParticle("돌돔")).toBe("돌돔으로");
     expect(withRoParticle("칠성장어")).toBe("칠성장어로");
     expect(withRoParticle("Sebastes")).toBe("Sebastes로");
+  });
+});
+
+describe("withTopicParticle", () => {
+  it("picks 은 after a final consonant and 는 otherwise", () => {
+    expect(withTopicParticle("감성돔")).toBe("감성돔은");
+    expect(withTopicParticle("쥐노래미")).toBe("쥐노래미는");
+    expect(withTopicParticle("주꾸미")).toBe("주꾸미는");
   });
 });

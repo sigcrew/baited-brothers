@@ -258,6 +258,7 @@ const CollectionScreen = () => {
           onRefreshAll={refreshCollection}
           onRetry={retryFishes}
           onOpenFish={(fishId) => router.push(`/fishes/${fishId}`)}
+          onOpenRegulations={() => router.push("/regulations")}
         />
       )}
       {segment === "badges" && (

@@ -21,6 +21,8 @@ import { CameraPermissionScreen } from "@/components/record/CameraPermissionScre
 import { CameraCaptureScreen } from "@/components/record/CameraCaptureScreen";
 import { CatchReviewScreen, type SizeSource } from "@/components/record/CatchReviewScreen";
 import { isArMeasureSupported, measureFishLength } from "@/modules/fish-measure";
+import { regulationsForFish, useFishRegulations } from "@/src/hooks/useFishRegulations";
+import { catchRegulationVerdict } from "@/src/lib/fishRegulations";
 import {
   AI_PHOTO_CONSENT_KEY,
   AI_PHOTO_CONSENT_VERSION,
@@ -90,6 +92,7 @@ const RecordScreen = () => {
   // 계측자 눈금(AI) 또는 AR로 잰 전장. 크기 칸이 이 값 그대로일 때만 출처 안내를 보여 준다.
   const [measuredSize, setMeasuredSize] = useState<{ lengthCm: number; source: SizeSource } | null>(null);
   const arMeasureAvailable = useMemo(() => isArMeasureSupported(), []);
+  const { regulations } = useFishRegulations();
   const [sizeError, setSizeError] = useState<string | null>(null);
   const [memo, setMemo] = useState("");
   const [isCapturing, setIsCapturing] = useState(false);
@@ -917,6 +920,19 @@ const RecordScreen = () => {
     saveRequestId.current = null;
   };
 
+  // 고른 어종의 금어기·금지체장 판정. 잡은 날(사진 촬영 시각)과 지금 적힌 크기로 계산한다.
+  const parsedSize = Number.parseFloat(size.replace(",", "."));
+  const regulationVerdict = selectedFish
+    ? {
+        fishName: selectedFish.name_ko ?? selectedFish.name,
+        ...catchRegulationVerdict(
+          regulationsForFish(regulations, selectedFish.id),
+          Number.isFinite(parsedSize) ? parsedSize : null,
+          capture?.capturedAt ? Date.parse(capture.capturedAt) || Date.now() : Date.now(),
+        ),
+      }
+    : null;
+
   const measureWithAr = async () => {
     const lengthCm = await measureFishLength();
     if (lengthCm == null) return;
@@ -1042,6 +1058,7 @@ const RecordScreen = () => {
       form={{
         size,
         sizeError,
+        regulation: regulationVerdict,
         sizeSource:
           measuredSize && size.trim() === String(measuredSize.lengthCm) ? measuredSize.source : null,
         memo,
