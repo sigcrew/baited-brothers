@@ -26,7 +26,7 @@ const MODEL = "claude-sonnet-5";
 const EVIDENCE_COMPARISON_ENABLED = Deno.env.get("FISH_EVIDENCE_COMPARISON") === "true";
 const AUTO_DETAIL_ENABLED = Deno.env.get("FISH_AUTO_DETAIL") === "true";
 
-const RECOGNITION_METADATA = { model: MODEL, version: "field60-v31" + (AUTO_DETAIL_ENABLED ? "+auto-detail-v1" : "") + (EVIDENCE_COMPARISON_ENABLED ? "+evidence-v1" : "") };
+const RECOGNITION_METADATA = { model: MODEL, version: "field60-v31+ruler-v1" + (AUTO_DETAIL_ENABLED ? "+auto-detail-v1" : "") + (EVIDENCE_COMPARISON_ENABLED ? "+evidence-v1" : "") };
 
 /**
  * 클라이언트에는 안정적인 코드만 돌려준다. 내부 오류 문구(Anthropic 메시지 등)는
@@ -162,6 +162,21 @@ const qualityGateSchema = (groups: string[], locateSubject = false) => ({
   additionalProperties: false,
 });
 
+// 계측자에서 읽은 전장. 계측자가 안 보이거나 값이 비현실적이면 버린다.
+const MIN_MEASURED_LENGTH_CM = 3;
+const MAX_MEASURED_LENGTH_CM = 200;
+const normalizeMeasuredLength = (measurement: unknown): number | null => {
+  if (!measurement || typeof measurement !== "object") return null;
+  const { ruler_visible, total_length_cm } = measurement as {
+    ruler_visible?: unknown;
+    total_length_cm?: unknown;
+  };
+  if (ruler_visible !== true || typeof total_length_cm !== "number") return null;
+  if (!Number.isFinite(total_length_cm)) return null;
+  if (total_length_cm < MIN_MEASURED_LENGTH_CM || total_length_cm > MAX_MEASURED_LENGTH_CM) return null;
+  return Math.round(total_length_cm * 2) / 2;
+};
+
 const classificationSchema = (candidateCount: number) => ({
   type: "object",
   properties: {
@@ -186,8 +201,18 @@ const classificationSchema = (candidateCount: number) => ({
     },
     needs_retake: { type: "boolean", enum: [false] },
     note: { type: "string" },
+    measurement: {
+      type: "object",
+      description: "사진 속 계측자(자·줄자·계측판) 눈금으로 읽은 주 피사체의 전장. 눈금이 없거나 읽을 수 없으면 null입니다.",
+      properties: {
+        ruler_visible: { type: "boolean" },
+        total_length_cm: { type: ["number", "null"] },
+      },
+      required: ["ruler_visible", "total_length_cm"],
+      additionalProperties: false,
+    },
   },
-  required: ["observations", "candidates", "needs_retake", "note"],
+  required: ["observations", "candidates", "needs_retake", "note", "measurement"],
   additionalProperties: false,
 });
 
@@ -373,6 +398,7 @@ const classifyCatalog = async ({
       "후보를 정하기 전에 가장 닮은 종들 사이의 구별점을 대조하세요. 각 구별점이 이 사진에서 실제 확인됨·가려짐·해상도 부족 중 어느 상태인지 observations에 짧게 명시하세요. 관찰되지 않는 구별점은 특정 종을 지지하거나 제외하는 근거가 아닙니다. " +
       "후보 reason에는 공통 특징만 나열하지 말고 해당 후보를 다른 유사종보다 앞 또는 뒤에 둔 관찰 근거와 아직 확인할 수 없는 핵심 특징을 함께 쓰세요. 위치·흔한 정도·목록 순서·전반적 인상만으로 우선순위를 정하지 마세요. 핵심 구별점이 보이지 않아 여러 종을 가를 수 없으면 confidence를 낮추고 note에 확인이 필요한 부위를 설명하세요. "
       ) : "") +
+      "measurement: 주 피사체 옆이나 아래에 cm 눈금이 있는 계측자(자·줄자·계측판)가 보이면 ruler_visible=true로 하고, 주둥이 끝부터 꼬리지느러미 끝까지의 전장을 눈금에서 읽어 total_length_cm에 cm 단위로 쓰세요. 눈금 숫자와 피사체 양 끝이 모두 보일 때만 값을 쓰고, 그렇지 않으면 null입니다. 계측자 없이 크기를 짐작해서 쓰지 마세요. " +
       `가장 가능성 높은 순서로 정확히 ${candidateCount}개를 반환하고 confidence는 해당 종 자체에 대한 식별 확신도 0~1로 평가하세요. ` +
       "사진은 이미 품질 검사를 통과했으므로 최소 1개의 후보를 반드시 반환하고 needs_retake=false로 설정하세요. fish_id는 아래 UUID를 정확히 복사하세요.\n\n" +
       `도감 후보:\n${catalogToText(catalog)}`,
@@ -412,6 +438,7 @@ const classifyCatalog = async ({
       typeof result.note === "string" && result.note.trim()
         ? result.note.trim()
         : null,
+    measuredLengthCm: normalizeMeasuredLength(result.measurement),
   };
 };
 
@@ -577,6 +604,7 @@ Deno.serve(async (req) => {
       candidates: needsRetake ? [] : candidates,
       needs_retake: needsRetake,
       note: primaryResult.note ?? gate.note,
+      measured_length_cm: needsRetake ? null : primaryResult.measuredLengthCm,
       quota: {
         remaining: quota.remaining,
         reset_at: quota.reset_at,

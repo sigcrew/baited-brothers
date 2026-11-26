@@ -129,6 +129,7 @@ export const useFishRecognition = () => {
           candidates: [] as FishRecognitionCandidate[],
           needsRetake: false,
           note: null,
+          measuredLengthCm: null,
           error: normalized,
         };
       } finally {

@@ -18,6 +18,24 @@ describe("normalizeRecognitionResponse", () => {
     ]);
   });
 
+  it("keeps a ruler length rounded to half a centimetre", () => {
+    const result = normalizeRecognitionResponse(
+      { candidates: [{ fish_id: "fish-a" }], needs_retake: false, measured_length_cm: 32.36 },
+      validIds,
+    );
+    expect(result.measuredLengthCm).toBe(32.5);
+  });
+
+  it("drops a missing, implausible or retake-time ruler length", () => {
+    const ok = { candidates: [{ fish_id: "fish-a" }], needs_retake: false };
+    expect(normalizeRecognitionResponse(ok, validIds).measuredLengthCm).toBeNull();
+    expect(normalizeRecognitionResponse({ ...ok, measured_length_cm: 1 }, validIds).measuredLengthCm).toBeNull();
+    expect(normalizeRecognitionResponse({ ...ok, measured_length_cm: 500 }, validIds).measuredLengthCm).toBeNull();
+    expect(
+      normalizeRecognitionResponse({ candidates: [], needs_retake: true, measured_length_cm: 30 }, validIds).measuredLengthCm,
+    ).toBeNull();
+  });
+
   it("requires a retake when no usable candidate remains", () => {
     const result = normalizeRecognitionResponse(
       { candidates: [{ fish_id: "not-allowed" }] },
