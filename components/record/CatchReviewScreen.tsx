@@ -10,6 +10,7 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
+import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Fish } from "@/src/hooks/useFishes";
 import type { FishRecognitionCandidate } from "@/src/hooks/useFishRecognition";
@@ -22,6 +23,8 @@ import { withRoParticle } from "@/src/lib/korean";
 import { FIELD_COLORS, bodyExtraBoldFont, bodyFont, monoFont } from "@/src/theme/fieldJournal";
 
 export type CandidateRow = { candidate: FishRecognitionCandidate; fish: Fish };
+/** 크기 칸을 채운 출처: 사진 속 계측자(AI가 읽음) 또는 iPhone AR 측정. */
+export type SizeSource = "ruler" | "ar";
 
 type RecognitionStatusCardProps = {
   isRecognizing: boolean;
@@ -171,6 +174,10 @@ type CatchDetailsFormProps = {
   selectedFishName?: string | null;
   size: string;
   sizeError: string | null;
+  /** 크기 칸 값이 어디서 왔는지. 계측자·AR로 채운 값 그대로일 때만 설정된다. */
+  sizeSource?: SizeSource | null;
+  /** iPhone AR 측정을 쓸 수 있을 때만 넘긴다. */
+  onMeasureWithAr?: () => void;
   memo: string;
   isSaving: boolean;
   onSizeChange: (value: string) => void;
@@ -185,6 +192,8 @@ export const CatchDetailsForm = ({
   selectedFishName,
   size,
   sizeError,
+  sizeSource = null,
+  onMeasureWithAr,
   memo,
   isSaving,
   onSizeChange,
@@ -213,7 +222,24 @@ export const CatchDetailsForm = ({
         </Text>
       </View>
     ) : null}
-    <Text className="text-sm font-medium text-slate-700">크기(cm, 선택)</Text>
+    <View className="flex-row items-center justify-between">
+      <Text className="text-sm font-medium text-slate-700">크기(cm, 선택)</Text>
+      {onMeasureWithAr ? (
+        <TouchableOpacity
+          accessibilityRole="button"
+          accessibilityLabel="AR로 물고기 길이 재기"
+          onPress={onMeasureWithAr}
+          disabled={isSaving}
+          className="flex-row items-center border px-3 py-1.5"
+          style={{ borderColor: FIELD_COLORS.teal }}
+        >
+          <FontAwesome name="arrows-h" size={13} color={FIELD_COLORS.teal} />
+          <Text className="ml-1.5 text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
+            AR로 재기
+          </Text>
+        </TouchableOpacity>
+      ) : null}
+    </View>
     <TextInput
       accessibilityLabel="크기 (센티미터, 선택)"
       value={size}
@@ -226,6 +252,12 @@ export const CatchDetailsForm = ({
     {sizeError ? (
       <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
         {sizeError}
+      </Text>
+    ) : sizeSource ? (
+      <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyFont }}>
+        {sizeSource === "ruler"
+          ? "사진 속 계측자 눈금에서 읽은 값입니다. 맞는지 확인해 주세요."
+          : "AR로 잰 값입니다. 맞는지 확인해 주세요."}
       </Text>
     ) : null}
     <Text className="mt-4 text-sm font-medium text-slate-700">메모(선택)</Text>
@@ -276,7 +308,7 @@ type CatchReviewScreenProps = {
   };
   selectedFish: Fish | null;
   customSpeciesName: string | null;
-  form: { size: string; sizeError: string | null; memo: string; isSaving: boolean };
+  form: { size: string; sizeError: string | null; sizeSource?: SizeSource | null; memo: string; isSaving: boolean };
   onBack: () => void;
   onChangePhoto: () => void;
   onSelectFish: (fish: Fish) => void;
@@ -285,6 +317,8 @@ type CatchReviewScreenProps = {
   onRetry: () => void;
   onRetake: () => void;
   onSizeChange: (value: string) => void;
+  /** iPhone AR 측정을 쓸 수 있을 때만 넘긴다. */
+  onMeasureWithAr?: () => void;
   onMemoChange: (value: string) => void;
   onSave: () => void;
   /** 도감 검색 시트 등, 화면 위에 띄우는 형제 요소. */
@@ -307,6 +341,7 @@ export const CatchReviewScreen = ({
   onRetry,
   onRetake,
   onSizeChange,
+  onMeasureWithAr,
   onMemoChange,
   onSave,
   overlay,
@@ -420,6 +455,8 @@ export const CatchReviewScreen = ({
             selectedFishName={selectedFish?.name_ko ?? selectedFish?.name ?? null}
             size={form.size}
             sizeError={form.sizeError}
+            sizeSource={form.sizeSource}
+            onMeasureWithAr={onMeasureWithAr}
             memo={form.memo}
             isSaving={form.isSaving}
             onSizeChange={onSizeChange}

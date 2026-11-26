@@ -19,7 +19,8 @@ import { FishCatalogSheet } from "@/components/record/FishCatalogSheet";
 import { AiConsentLoadingScreen, AiConsentScreen } from "@/components/record/AiConsentScreen";
 import { CameraPermissionScreen } from "@/components/record/CameraPermissionScreen";
 import { CameraCaptureScreen } from "@/components/record/CameraCaptureScreen";
-import { CatchReviewScreen } from "@/components/record/CatchReviewScreen";
+import { CatchReviewScreen, type SizeSource } from "@/components/record/CatchReviewScreen";
+import { isArMeasureSupported, measureFishLength } from "@/modules/fish-measure";
 import {
   AI_PHOTO_CONSENT_KEY,
   AI_PHOTO_CONSENT_VERSION,
@@ -86,6 +87,9 @@ const RecordScreen = () => {
   const [completion, setCompletion] = useState<CompletionResult | null>(null);
   const [shareCardVisible, setShareCardVisible] = useState(false);
   const [size, setSize] = useState("");
+  // 계측자 눈금(AI) 또는 AR로 잰 전장. 크기 칸이 이 값 그대로일 때만 출처 안내를 보여 준다.
+  const [measuredSize, setMeasuredSize] = useState<{ lengthCm: number; source: SizeSource } | null>(null);
+  const arMeasureAvailable = useMemo(() => isArMeasureSupported(), []);
   const [sizeError, setSizeError] = useState<string | null>(null);
   const [memo, setMemo] = useState("");
   const [isCapturing, setIsCapturing] = useState(false);
@@ -292,6 +296,12 @@ const RecordScreen = () => {
     slowTimerRef.current = null;
     setRecognitionSlow(false);
     setRecognitionCandidates(result.candidates);
+    if (result.measuredLengthCm != null) {
+      const measured = String(result.measuredLengthCm);
+      // 이미 적은 크기는 덮어쓰지 않는다. 안내는 칸이 이 값일 때만 보이므로 기록만 해 둔다.
+      setMeasuredSize({ lengthCm: result.measuredLengthCm, source: "ruler" });
+      setSize((current) => (current.trim() ? current : measured));
+    }
     setRecognitionAnalysis(result.analysis);
     setRecognitionNote(result.note);
     setNeedsRetake(result.needsRetake);
@@ -902,8 +912,17 @@ const RecordScreen = () => {
     setNeedsRetake(false);
     setRecognitionSlow(false);
     setSize("");
+    setMeasuredSize(null);
     setMemo("");
     saveRequestId.current = null;
+  };
+
+  const measureWithAr = async () => {
+    const lengthCm = await measureFishLength();
+    if (lengthCm == null) return;
+    setMeasuredSize({ lengthCm, source: "ar" });
+    setSize(String(lengthCm));
+    setSizeError(null);
   };
 
   if (visibleCompletion) {
@@ -1020,7 +1039,14 @@ const RecordScreen = () => {
       }}
       selectedFish={selectedFish}
       customSpeciesName={customSpeciesName}
-      form={{ size, sizeError, memo, isSaving }}
+      form={{
+        size,
+        sizeError,
+        sizeSource:
+          measuredSize && size.trim() === String(measuredSize.lengthCm) ? measuredSize.source : null,
+        memo,
+        isSaving,
+      }}
       onBack={() => void leaveReview()}
       onChangePhoto={capture.source === "photo_library" ? pickLibraryPhoto : retakePhoto}
       onSelectFish={selectFish}
@@ -1036,6 +1062,7 @@ const RecordScreen = () => {
         setSize(value);
         if (sizeError) setSizeError(null);
       }}
+      onMeasureWithAr={arMeasureAvailable ? () => void measureWithAr() : undefined}
       onMemoChange={setMemo}
       onSave={save}
       overlay={

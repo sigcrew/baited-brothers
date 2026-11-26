@@ -1,0 +1,7 @@
+{
+  "name": "fish-measure",
+  "version": "0.1.0",
+  "private": true,
+  "main": "index.ts",
+  "description": "ARKit 두 점 측정으로 물고기 전장을 재는 로컬 Expo 모듈 (iOS 전용)"
+}
