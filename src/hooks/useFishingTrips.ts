@@ -15,6 +15,7 @@ import {
   syncTripReminders,
 } from "@/src/lib/tripNotifications";
 import { createSharedResource } from "@/src/lib/sharedResource";
+import { makeTripCompletionPatch, supportsTripJournal, tripJournalPatch, type TripCompletionMode, type TripJournalDraft } from "@/src/lib/tripCompletion";
 
 export type FishingTrip = Tables<"fishing_trips"> & {
   cover_thumbnail_url?: string | null;
@@ -32,6 +33,7 @@ export type CreateTripInput = {
 export type UpdateTripInput = Omit<CreateTripInput, "coverImage"> & {
   coverImage?: TripCoverImage;
   removeCover?: boolean;
+  journal?: TripJournalDraft;
 };
 
 export type TripCoverImage = {
@@ -343,6 +345,7 @@ export const useFishingTrips = ({
           spot_lng: input.spotLongitude === undefined ? trip.spot_lng : input.spotLongitude,
           scheduled_at: input.scheduledAt.toISOString(),
           memo: input.memo?.trim() ? input.memo.trim() : null,
+          ...(supportsTripJournal(trip) ? tripJournalPatch(trip.status, input.journal) : {}),
           ...(input.removeCover
             ? {
                 cover_image_url: null,
@@ -445,28 +448,31 @@ export const useFishingTrips = ({
   );
 
   const markDone = useCallback(
-    async (tripId: string) => {
+    async (tripId: string, mode: TripCompletionMode = "done") => {
       if (!userId) return { error: new Error("로그인이 필요합니다.") };
       setIsSaving(true);
-      const { error: updateError } = await supabase
-        .from("fishing_trips")
-        .update({
-          status: "done",
-          completed_at: new Date().toISOString(),
-        })
-        .eq("id", tripId)
-        .eq("user_id", userId);
-
-      setIsSaving(false);
-
-      if (updateError) {
-        return { error: updateError as Error };
+      try {
+        const { data, error: updateError } = await supabase
+          .from("fishing_trips")
+          .update(makeTripCompletionPatch(mode))
+          .eq("id", tripId)
+          .eq("user_id", userId)
+          .eq("status", "planned")
+          .select("id")
+          .maybeSingle();
+        if (updateError) return { error: updateError as Error };
+        if (!data) {
+          await fetchTrips(true);
+          return { error: new Error("이미 완료되었거나 더 이상 예정 상태가 아닌 출조예요.") };
+        }
+        // The DB write already succeeded. A local reminder error must not prompt a repeat write.
+        void cancelTripReminder(tripId).catch(() => undefined);
+        void trackAnalyticsEvent("trip_completed");
+        await fetchTrips(true);
+        return { error: null };
+      } finally {
+        setIsSaving(false);
       }
-
-      await cancelTripReminder(tripId);
-      void trackAnalyticsEvent("trip_completed");
-      await fetchTrips(true);
-      return { error: null };
     },
     [fetchTrips, userId]
   );

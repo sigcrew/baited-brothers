@@ -19,6 +19,7 @@ import {
 } from "react-native";
 import { useCallback, useRef } from "react";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { supportsTripJournal, type TripJournalDraft } from "@/src/lib/tripCompletion";
 
 import { TripCoverActionSheet } from "@/components/trips/TripCoverActionSheet";
 import { TripDateTimePickerModal } from "@/components/trips/TripDateTimePickerModal";
@@ -100,6 +101,15 @@ type TripFormModalProps = {
 };
 
 const SNAP_POINTS = ["92%"];
+const emptyJournal: TripJournalDraft = { preparation: "", reflection: "", wind: "", wave: "" };
+const prepareFields = [
+  { field: "preparation", label: "준비 메모", placeholder: "챙길 채비나 준비할 것", maxLength: 500 },
+] as const;
+const completedFields = [
+  { field: "reflection", label: "돌아보기", placeholder: "다음 출조 때 바꿔볼 점", maxLength: 500 },
+  { field: "wind", label: "바람", placeholder: "예: 맞바람이 강했어요", maxLength: 120 },
+  { field: "wave", label: "물결", placeholder: "예: 잔물결이 계속 있었어요", maxLength: 120 },
+] as const;
 
 export const TripFormModal = ({
   visible,
@@ -115,6 +125,7 @@ export const TripFormModal = ({
   const [scheduledAt, setScheduledAt] = useState(defaultScheduledDate);
   const [dateTimePickerMode, setDateTimePickerMode] = useState<"date" | "time" | null>(null);
   const [memo, setMemo] = useState("");
+  const [journal, setJournal] = useState<TripJournalDraft>(emptyJournal);
   const [coverImage, setCoverImage] = useState<TripCoverImage | null>(null);
   const [removeCover, setRemoveCover] = useState(false);
   const [coverActionsVisible, setCoverActionsVisible] = useState(false);
@@ -129,6 +140,12 @@ export const TripFormModal = ({
     const tripDate = trip ? new Date(trip.scheduled_at) : null;
     setScheduledAt(tripDate && !Number.isNaN(tripDate.getTime()) ? tripDate : defaultScheduledDate());
     setMemo(trip?.memo ?? "");
+    setJournal({
+      preparation: trip?.preparation_note ?? "",
+      reflection: trip?.reflection_note ?? "",
+      wind: trip?.wind_note ?? "",
+      wave: trip?.wave_note ?? "",
+    });
     setCoverImage(null);
     setRemoveCover(false);
     setCoverActionsVisible(false);
@@ -165,6 +182,9 @@ export const TripFormModal = ({
     bottomSheetRef.current?.dismiss();
   }, []);
 
+  const journalFields = supportsTripJournal(trip)
+    ? trip?.status === "planned" ? prepareFields : trip?.status === "done" ? completedFields : []
+    : [];
   const handleSubmit = async () => {
     if (!spotName.trim()) {
       setFormError("낚시터 이름을 입력해 주세요.");
@@ -177,6 +197,7 @@ export const TripFormModal = ({
       spotLongitude: selectedPlace?.longitude ?? null,
       scheduledAt,
       memo,
+      journal: journalFields.length > 0 ? journal : undefined,
       coverImage: coverImage ?? undefined,
       removeCover: removeCover || undefined,
     });
@@ -493,6 +514,32 @@ export const TripFormModal = ({
               }}
             />
           </View>
+
+          {journalFields.length > 0 ? (
+            <View className="mt-4">
+              <Text className="text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                {trip?.status === "planned" ? "출조 전날까지 준비 메모를 저장하면 배지 조건에 반영돼요." : "돌아보기와 현장에서 겪은 바람·물결은 배지에 반영돼요."}
+              </Text>
+              {journalFields.map(({ field, label, placeholder, maxLength }) => (
+                <View key={field} className="mt-3">
+                  <Text className="text-sm" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>{label} · 선택</Text>
+                  <BottomSheetTextInput
+                    key={`${field}-${androidInputRevision}`}
+                    accessibilityLabel={label}
+                    defaultValue={Platform.OS === "android" ? journal[field] : undefined}
+                    value={Platform.OS === "android" ? undefined : journal[field]}
+                    onChangeText={(value) => setJournal((draft) => ({ ...draft, [field]: value }))}
+                    placeholder={placeholder}
+                    placeholderTextColor={FIELD_COLORS.muted}
+                    maxLength={maxLength}
+                    multiline
+                    className="mt-2 border px-3 py-2"
+                    style={{ minHeight: 46, borderColor: FIELD_COLORS.rule, color: FIELD_COLORS.ink, fontFamily: bodyFont }}
+                  />
+                </View>
+              ))}
+            </View>
+          ) : null}
 
           <Text className="mt-4 text-sm" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>
             홈 커버 · 선택

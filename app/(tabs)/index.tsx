@@ -38,6 +38,7 @@ import { TAB_BAR_HEIGHT } from "@/src/theme/tabBar";
 import { ClosedSeasonBanner } from "@/components/home/ClosedSeasonBanner";
 import { useRegulationSummary } from "@/src/hooks/useFishRegulations";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
+import { chooseTripCompletion } from "@/src/lib/tripCompletion";
 import { formatCountdown, pickNextTrip, tripCountdown } from "@/src/lib/tripSchedule";
 import {
   FIELD_COLORS,
@@ -103,7 +104,7 @@ const HomeScreen = () => {
   const [addVisible, setAddVisible] = useState(false);
   const [coverActionsVisible, setCoverActionsVisible] = useState(false);
   const [pendingCatches, setPendingCatches] = useState<PendingCatchJob[]>([]);
-  const { alert, confirm } = useFieldNotice();
+  const { alert, confirm, choose } = useFieldNotice();
   const { session } = useAuth();
   const {
     trips,
@@ -120,7 +121,7 @@ const HomeScreen = () => {
     removeTripCover,
     markDone,
   } = useFishingTrips({ syncReminders: true });
-  const { catches } = useUserCatches();
+  const { catches, isLoading: catchesLoading, error: catchesError } = useUserCatches();
   const regulationSummary = useRegulationSummary();
   const { fishes: catalogFishes } = useFishes();
   const heroSeason = pickSeasonalSpecies(catalogFishes);
@@ -164,16 +165,18 @@ const HomeScreen = () => {
   const overdueTripCount = nextTripPick?.overdueCount ?? 0;
   const handleMarkNextTripDone = async () => {
     if (!nextTrip) return;
-    const confirmed = await confirm({
-      eyebrow: "FIELD LOG · COMPLETE",
-      title: "출조를 완료로 표시할까요?",
-      message: `${nextTrip.spot_name} 출조의 예정일이 지났습니다. 완료로 표시하면 일지와 배지에 반영됩니다.`,
-      confirmLabel: "완료로 표시",
-      cancelLabel: "나중에",
-    });
-    if (!confirmed) return;
-    const { error: doneError } = await markDone(nextTrip.id);
-    if (doneError) alert({ eyebrow: "FIELD LOG · ERROR", title: "완료 처리에 실패했습니다", message: "잠시 후 다시 시도해 주세요." });
+    const mode = await chooseTripCompletion(
+      { confirm, choose },
+      nextTrip,
+      catchesLoading || Boolean(catchesError) || catches.some((item) => item.trip_id === nextTrip.id),
+    );
+    if (!mode) return;
+    try {
+      const { error: doneError } = await markDone(nextTrip.id, mode);
+      if (doneError) throw doneError;
+    } catch {
+      void alert({ eyebrow: "FIELD LOG · ERROR", title: "완료 처리에 실패했습니다", message: "일지 상태를 확인한 뒤 다시 시도해 주세요." });
+    }
   };
   const latestDoneTrip = recentDoneTrips[0];
   const hasTripHistory = Boolean(latestDoneTrip);

@@ -1,3 +1,5 @@
+import { calculateExpansion, EXPANDED_BADGES } from "./expandedBadges";
+
 export type BadgeDefinition = {
   id: string;
   title: string;
@@ -169,6 +171,7 @@ export const BADGE_CATALOG: BadgeDefinition[] = [
     category: "SPECIMEN",
     requirement: "도감 60종 전체 수집",
   },
+  ...EXPANDED_BADGES,
 ];
 
 export type BadgeUnlockContext = {
@@ -182,9 +185,10 @@ export type BadgeUnlockContext = {
   uniqueSpots: number;
   maxCatchSize: number;
   acquiredAt: Partial<Record<BadgeDefinition["id"], string>>;
+  expansion?: ReturnType<typeof calculateExpansion>;
 };
 
-type BadgeCatchInput = {
+export type BadgeCatchInput = {
   caught_at: string;
   fish_id: string | null;
   size_cm: number | null;
@@ -192,11 +196,19 @@ type BadgeCatchInput = {
   verification_status: string | null;
 };
 
-type BadgeTripInput = {
+export type BadgeTripInput = {
   completed_at: string | null;
   cover_image_url: string | null;
   id: string;
   memo: string | null;
+  reported_no_catch?: boolean | null;
+  preparation_note?: string | null;
+  preparation_noted_at?: string | null;
+  reflection_note?: string | null;
+  reflection_noted_at?: string | null;
+  sea_noted_at?: string | null;
+  wave_note?: string | null;
+  wind_note?: string | null;
   scheduled_at: string;
   spot_name: string;
   status: string;
@@ -295,7 +307,9 @@ export const createBadgeUnlockContext = (
   );
   const recordCatch = rewardCatches.find((item) => (item.size_cm ?? 0) >= 50);
 
+  const expansion = calculateExpansion(sortedCatches, doneTrips);
   return {
+    expansion,
     catchCount: rewardCatches.length,
     uniqueSpecies: verifiedSpecies.size,
     completedTrips: doneTrips.length,
@@ -306,6 +320,7 @@ export const createBadgeUnlockContext = (
     uniqueSpots: uniqueSpots.size,
     maxCatchSize,
     acquiredAt: {
+      ...Object.fromEntries(Object.entries(expansion).map(([id, value]) => [id, value.acquiredAt])),
       trip_first: doneTrips[0]?.completed_at ?? doneTrips[0]?.scheduled_at,
       trips_5: doneTrips[4]?.completed_at ?? doneTrips[4]?.scheduled_at,
       trips_10: doneTrips[9]?.completed_at ?? doneTrips[9]?.scheduled_at,
@@ -376,7 +391,7 @@ export const isBadgeUnlocked = (
     case "seasons_4":
       return ctx.completedSeasons >= 4;
     default:
-      return false;
+      return Boolean(ctx.expansion?.[badgeId]?.acquiredAt);
   }
 };
 
@@ -426,6 +441,6 @@ export const getBadgeProgress = (
     case "species_60":
       return { current: ctx.uniqueSpecies, target: 60, label: "수집 어종" };
     default:
-      return { current: 0, target: 1, label: "진행도" };
+      return ctx.expansion?.[badgeId] ?? { current: 0, target: 1, label: "진행도" };
   }
 };

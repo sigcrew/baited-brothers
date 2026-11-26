@@ -40,6 +40,7 @@ import {
 import { trackAnalyticsEvent } from "@/src/lib/analytics";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { toUserMessage } from "@/src/lib/appErrors";
+import { chooseTripCompletion, supportsTripJournal } from "@/src/lib/tripCompletion";
 
 const DEFAULT_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
 
@@ -66,7 +67,7 @@ const TripDetailScreen = () => {
   const [savingPhotoCatchId, setSavingPhotoCatchId] = useState<string | null>(
     null,
   );
-  const { alert, confirm, toast } = useFieldNotice();
+  const { alert, confirm, choose, toast } = useFieldNotice();
   const {
     trips,
     isLoading,
@@ -82,6 +83,7 @@ const TripDetailScreen = () => {
     catches,
     isLoading: catchesLoading,
     isRefreshing: catchesRefreshing,
+    error: catchesError,
     refetch: refetchCatches,
     updateCatch,
     deleteCatch,
@@ -93,32 +95,17 @@ const TripDetailScreen = () => {
     await Promise.all([refetch(), refetchCatches()]);
   };
 
-  const confirmAction = async (
-    title: string,
-    message: string,
-    confirmText: string,
+  const runActionWithRetry = async (
     action: () => Promise<{ error: Error | null }>,
     onSuccess?: () => void,
-    destructive = false
+    destructive = false,
   ) => {
-    const confirmed = await confirm({
-      eyebrow: destructive ? "FIELD LOG · CAUTION" : "FIELD LOG · UPDATE",
-      title,
-      message,
-      confirmLabel: confirmText,
-      cancelLabel: "아니오",
-      destructive,
-    });
-    if (!confirmed) return;
-    const runAction = async (): Promise<void> => {
-      let actionError: Error | null = null;
+    for (;;) {
+      let actionError: Error | null;
       try {
-        const result = await action();
-        actionError = result.error;
+        actionError = (await action()).error;
       } catch (error) {
-        actionError = error instanceof Error
-          ? error
-          : new Error("요청을 처리하지 못했습니다.");
+        actionError = error instanceof Error ? error : new Error("요청을 처리하지 못했습니다.");
       }
       if (!actionError) {
         onSuccess?.();
@@ -133,9 +120,27 @@ const TripDetailScreen = () => {
         cancelLabel: "닫기",
         destructive,
       });
-      if (retry) await runAction();
-    };
-    await runAction();
+      if (!retry) return;
+    }
+  };
+
+  const confirmAction = async (
+    title: string,
+    message: string,
+    confirmText: string,
+    action: () => Promise<{ error: Error | null }>,
+    onSuccess?: () => void,
+    destructive = false,
+  ) => {
+    const confirmed = await confirm({
+      eyebrow: destructive ? "FIELD LOG · CAUTION" : "FIELD LOG · UPDATE",
+      title,
+      message,
+      confirmLabel: confirmText,
+      cancelLabel: "아니오",
+      destructive,
+    });
+    if (confirmed) await runActionWithRetry(action, onSuccess, destructive);
   };
 
   if (isLoading) {
@@ -161,6 +166,15 @@ const TripDetailScreen = () => {
       </View>
     );
   }
+
+  const completeTrip = async () => {
+    const mode = await chooseTripCompletion(
+      { confirm, choose },
+      trip,
+      catchesLoading || Boolean(catchesError) || catches.length > 0,
+    );
+    if (mode) await runActionWithRetry(() => markDone(trip.id, mode));
+  };
 
   const date = new Date(trip.scheduled_at);
   const month = String(date.getMonth() + 1);
@@ -386,6 +400,35 @@ const TripDetailScreen = () => {
           <Text className="mt-5 text-sm leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
             {trip.memo || "이 출조에 남겨둔 메모가 없습니다."}
           </Text>
+          {supportsTripJournal(trip) && trip.status !== "canceled" ? (
+            <View className="mt-3">
+              {([["준비 메모", trip.preparation_note], ["돌아보기", trip.reflection_note], ["바람", trip.wind_note], ["물결", trip.wave_note]] as const)
+                .filter(([, value]) => Boolean(value))
+                .map(([label, value]) => (
+                  <Text key={label} className="mt-1 text-xs" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>{label} · {value}</Text>
+                ))}
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={trip.status === "planned" ? "준비 메모 편집" : "돌아보기 및 바다 상태 편집"}
+                onPress={() => setEditVisible(true)}
+                className="py-2"
+              >
+                <Text className="text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
+                  {trip.status === "planned" ? "준비 메모 편집" : "돌아보기 · 바람 · 물결 편집"}
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : null}
+          {trip.reported_no_catch === true && !catchesLoading && !catchesError && catches.length === 0 ? (
+            <View className="mt-3">
+              <Text className="text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>조과 없음으로 완료</Text>
+              {!trip.memo?.trim() ? (
+                <TouchableOpacity accessibilityRole="button" accessibilityLabel="빈손의 기록을 위한 출조 메모 남기기" onPress={() => setEditVisible(true)} className="mt-1 py-2">
+                  <Text className="text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>출조 메모 남기기</Text>
+                </TouchableOpacity>
+              ) : null}
+            </View>
+          ) : null}
           {trip.spot_lat != null && trip.spot_lng != null ? (
             <TouchableOpacity
               accessibilityRole="button"
@@ -438,7 +481,7 @@ const TripDetailScreen = () => {
                 <TouchableOpacity
                   accessibilityRole="button"
                   accessibilityLabel="출조 완료"
-                  onPress={() => void confirmAction("출조 완료", `${trip.spot_name} 출조를 완료할까요?`, "완료", () => markDone(trip.id))}
+                  onPress={() => void completeTrip()}
                   disabled={isSaving}
                   className="flex-1 items-center border-r py-4"
                   style={{ borderColor: FIELD_COLORS.rule }}

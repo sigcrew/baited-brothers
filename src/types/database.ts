@@ -542,6 +542,15 @@ export type Database = {
           spot_lng: number | null
           scheduled_at: string
           memo: string | null
+          /** Omitted by pre-migration servers. Null is not an explicit no-catch report. */
+          reported_no_catch?: boolean | null
+          preparation_note?: string | null
+          preparation_noted_at?: string | null
+          reflection_note?: string | null
+          reflection_noted_at?: string | null
+          sea_noted_at?: string | null
+          wave_note?: string | null
+          wind_note?: string | null
           status: Database["public"]["Enums"]["trip_status"]
           completed_at: string | null
           created_at: string | null
@@ -558,6 +567,14 @@ export type Database = {
           spot_lng?: number | null
           scheduled_at: string
           memo?: string | null
+          reported_no_catch?: boolean | null
+          preparation_note?: string | null
+          preparation_noted_at?: string | null
+          reflection_note?: string | null
+          reflection_noted_at?: string | null
+          sea_noted_at?: string | null
+          wave_note?: string | null
+          wind_note?: string | null
           status?: Database["public"]["Enums"]["trip_status"]
           completed_at?: string | null
           created_at?: string | null
@@ -574,6 +591,14 @@ export type Database = {
           spot_lng?: number | null
           scheduled_at?: string
           memo?: string | null
+          reported_no_catch?: boolean | null
+          preparation_note?: string | null
+          preparation_noted_at?: string | null
+          reflection_note?: string | null
+          reflection_noted_at?: string | null
+          sea_noted_at?: string | null
+          wave_note?: string | null
+          wind_note?: string | null
           status?: Database["public"]["Enums"]["trip_status"]
           completed_at?: string | null
           created_at?: string | null
