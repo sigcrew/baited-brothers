@@ -17,7 +17,9 @@ import {
   ShareCatchCard,
   type ShareCardVariant,
 } from "@/components/share/ShareCatchCard";
+import { CardThemePicker, useSelectedCardTheme } from "@/components/share/CardThemePicker";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
+import { useBaitWallet } from "@/src/hooks/useBaitWallet";
 import { trackAnalyticsEvent } from "@/src/lib/analytics";
 import {
   getShareCardNumber,
@@ -49,7 +51,9 @@ export const ShareCatchCardModal = ({
 }: ShareCatchCardModalProps) => {
   const insets = useSafeAreaInsets();
   const { width: windowWidth } = useWindowDimensions();
-  const { alert } = useFieldNotice();
+  const { alert, toast } = useFieldNotice();
+  const { themeId: cardThemeId, select: selectCardTheme } = useSelectedCardTheme();
+  const { claimShareBait } = useBaitWallet();
   const viewShotRef = useRef<ViewShotRef>(null);
   const sharingGuard = useRef(false);
   const [showRegion, setShowRegion] = useState(initialShowRegion);
@@ -90,7 +94,7 @@ export const ShareCatchCardModal = ({
         source,
         region_visible: showRegion,
       });
-      await Share.open({
+      const result = await Share.open({
         title: "조과 카드 공유",
         subject: `${item.fishName} 조과 카드`,
         message: getShareMessage(item),
@@ -100,6 +104,11 @@ export const ShareCatchCardModal = ({
         failOnCancel: false,
         useInternalStorage: true,
       });
+      // 실제로 공유했을 때만 하루 한 번 미끼를 받는다.
+      if (result?.success) {
+        const earned = await claimShareBait();
+        if (earned > 0) toast(`공유 미끼 +${earned}`);
+      }
     } catch (error) {
       void trackAnalyticsEvent("share_card_failed", { source });
       void alert({
@@ -242,6 +251,12 @@ export const ShareCatchCardModal = ({
               );
             })}
           </View>
+          <CardThemePicker
+            value={cardThemeId}
+            onChange={selectCardTheme}
+            disabled={isSharing}
+            onOpenShop={requestClose}
+          />
           <ViewShot
             ref={viewShotRef}
             options={{ format: "png", quality: 1, result: "tmpfile" }}
@@ -252,6 +267,7 @@ export const ShareCatchCardModal = ({
               width={cardWidth}
               showRegion={showRegion}
               variant={cardVariant}
+              themeId={cardThemeId}
             />
           </ViewShot>
           <Text

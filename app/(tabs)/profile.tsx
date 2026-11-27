@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
+import { useBaitWallet } from "@/src/hooks/useBaitWallet";
 import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { useUserAvatar } from "@/src/hooks/useUserAvatar";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
@@ -15,6 +16,7 @@ import {
   isBadgeUnlocked,
 } from "@/src/data/badges";
 import { formatMemberSince, pickDisplayName } from "@/src/lib/userProfile";
+import { displayBalance } from "@/src/lib/bait";
 import { kstYearMonth } from "@/src/lib/yearStats";
 import { FIELD_COLORS, antonNumberStyle, bodyExtraBoldFont, bodyFont, bodySemiBoldFont, monoFont } from "@/src/theme/fieldJournal";
 
@@ -22,12 +24,15 @@ const YEAR_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
 
 const PROFILE_IMAGE = require("@/assets/images/adaptive-icon-baited.png");
 
-const ProfileRow = ({ icon, label, color = FIELD_COLORS.ink, onPress }: { icon: React.ComponentProps<typeof FontAwesome>["name"]; label: string; color?: string; onPress?: () => void }) => (
+const ProfileRow = ({ icon, label, color = FIELD_COLORS.ink, detail, onPress }: { icon: React.ComponentProps<typeof FontAwesome>["name"]; label: string; color?: string; detail?: string; onPress?: () => void }) => (
   <TouchableOpacity onPress={onPress} disabled={!onPress} className="flex-row items-center border-b px-3 py-4" style={{ borderColor: FIELD_COLORS.rule }}>
     <View className="h-7 w-9 items-center justify-center">
       <FontAwesome name={icon} size={22} color={color} style={{ transform: [{ translateY: -1 }] }} />
     </View>
     <Text className="flex-1 text-[16px] leading-6" style={{ color, fontFamily: bodySemiBoldFont }}>{label}</Text>
+    {detail ? (
+      <Text className="mr-2" style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(17) }}>{detail}</Text>
+    ) : null}
     <View className="h-7 w-7 items-center justify-center">
       <FontAwesome name="long-arrow-right" size={21} color={color} style={{ transform: [{ translateY: -1 }] }} />
     </View>
@@ -61,6 +66,7 @@ const GuestLoginCard = ({ onLogin, onSignUp }: { onLogin: () => void; onSignUp: 
 const ProfileScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { wallet: baitWallet, isUnavailable: baitUnavailable } = useBaitWallet();
   const { session, signOut } = useAuth();
   const { catches, unlockedFishIds } = useUserCatches();
   const currentYear = kstYearMonth(Date.now()).year;
@@ -196,6 +202,12 @@ const ProfileScreen = () => {
       {session ? (
       <>
       <Text className="mb-1 mt-6 text-xl font-black" style={{ color: FIELD_COLORS.ink }}>나의 기록</Text>
+      <ProfileRow
+        icon="shopping-bag"
+        label="미끼 상점"
+        detail={baitUnavailable ? undefined : `${displayBalance(baitWallet)} 미끼`}
+        onPress={() => router.push("/shop")}
+      />
       <ProfileRow
         icon="address-card-o"
         label="내 조과 카드"

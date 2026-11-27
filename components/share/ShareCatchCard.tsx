@@ -7,21 +7,26 @@ import {
   SHARE_JOIN_URL,
   type ShareCatchData,
 } from "@/src/lib/shareCard";
+import { CardBackdrop } from "@/components/share/CardBackdrop";
+import { EdgeBurn } from "@/components/share/ThemedPhoto";
+import { getCardTheme, type CardThemeStyle } from "@/src/theme/cardThemes";
 import {
-  FIELD_COLORS,
   bodyExtraBoldFont,
   bodyFont,
   displayFont,
   monoFont,
 } from "@/src/theme/fieldJournal";
 
-const COLORS = {
-  paper: FIELD_COLORS.cream,
-  ink: FIELD_COLORS.ink,
-  teal: FIELD_COLORS.teal,
-  orange: FIELD_COLORS.orange,
-  photo: FIELD_COLORS.photo,
-};
+// 색은 고른 카드 테마에서 온다(기본은 새벽 바다 = 공용 팔레트).
+const colorsOf = (theme: CardThemeStyle) => ({
+  paper: theme.paper,
+  ink: theme.ink,
+  teal: theme.rule,
+  orange: theme.accent,
+  photo: theme.photoBackdrop,
+  qr: theme.qrBackground,
+  qrInk: theme.qrInk,
+});
 
 const BRAND_ICON = require("@/assets/images/card-app-icon-transparent.png");
 const PAPER_TEXTURE = require("@/assets/images/design/catch-card-paper-texture.png");
@@ -57,7 +62,15 @@ const getStamp = (item: ShareCatchData) => {
   return GENERAL_STAMP;
 };
 
-const Ruler = ({ sizeCm, px }: { sizeCm: number | null; px: (value: number) => number }) => {
+const Ruler = ({
+  sizeCm,
+  px,
+  COLORS,
+}: {
+  sizeCm: number | null;
+  px: (value: number) => number;
+  COLORS: ReturnType<typeof colorsOf>;
+}) => {
   const maxCm = Math.max(60, Math.ceil((sizeCm ?? 60) / 10) * 10);
   const markerPosition = Math.min(96, Math.max(2, ((sizeCm ?? 0) / maxCm) * 100));
   const ticks = Array.from({ length: 31 }, (_, index) => index);
@@ -111,12 +124,16 @@ export const ShareCatchCard = ({
   width,
   showRegion,
   variant = "mobile",
+  themeId,
 }: {
   item: ShareCatchData;
   width: number;
   showRegion: boolean;
   variant?: ShareCardVariant;
+  themeId?: string | null;
 }) => {
+  const theme = getCardTheme(themeId);
+  const COLORS = colorsOf(theme);
   const scale = width / 360;
   const px = (value: number) => value * scale;
   const isOffline = variant === "offline";
@@ -134,11 +151,13 @@ export const ShareCatchCard = ({
       <Image
         source={PAPER_TEXTURE}
         resizeMode="repeat"
-        style={{ position: "absolute", inset: 0, width: "112%", height: "112%", opacity: 0.24 }}
+        style={{ position: "absolute", inset: 0, width: "112%", height: "112%", opacity: theme.textureOpacity }}
       />
+      {theme.edgeBurn ? <EdgeBurn color={theme.edgeBurn} px={px} /> : null}
+      <CardBackdrop theme={theme} />
 
       <View style={{ flex: 1, borderWidth: px(3), borderColor: COLORS.ink, padding: px(5) }}>
-        <View style={{ flex: 1, borderWidth: px(1), borderColor: COLORS.teal, paddingHorizontal: px(12), paddingTop: px(7), paddingBottom: px(7) }}>
+        <View style={{ flex: 1, borderWidth: px(theme.ropeFrame ? 1.5 : 1), borderStyle: theme.ropeFrame ? "dashed" : "solid", borderColor: COLORS.teal, paddingHorizontal: px(12), paddingTop: px(7), paddingBottom: px(7) }}>
           <View style={{ flexDirection: "row", alignItems: "center", minHeight: px(29) }}>
             <Image source={BRAND_ICON} style={{ width: px(28), height: px(28) }} />
             <Text
@@ -194,7 +213,7 @@ export const ShareCatchCard = ({
             <Image source={item.imageSource} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
           </View>
 
-          <Ruler sizeCm={item.sizeCm} px={px} />
+          <Ruler sizeCm={item.sizeCm} px={px} COLORS={COLORS} />
 
           <View style={{ minHeight: px(83), alignItems: "center", justifyContent: "center" }}>
             <Text
@@ -289,12 +308,12 @@ export const ShareCatchCard = ({
                   나도 승선하기
                 </Text>
                 <FontAwesome name="arrow-right" size={px(14)} color={COLORS.orange} style={{ marginLeft: px(7) }} />
-                <View style={{ marginLeft: "auto", padding: px(2), borderWidth: px(1), borderColor: COLORS.ink, backgroundColor: FIELD_COLORS.creamLight }}>
+                <View style={{ marginLeft: "auto", padding: px(2), borderWidth: px(1), borderColor: COLORS.ink, backgroundColor: COLORS.qr }}>
                   <QRCode
                     value={SHARE_JOIN_URL}
                     size={px(39)}
-                    color={COLORS.ink}
-                    backgroundColor={FIELD_COLORS.creamLight}
+                    color={COLORS.qrInk}
+                    backgroundColor={COLORS.qr}
                     ecl="M"
                   />
                 </View>

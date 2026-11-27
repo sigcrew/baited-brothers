@@ -45,8 +45,20 @@ jest.mock("@/components/share/ShareCatchCard", () => {
   };
 });
 
+const mockClaimShareBait = jest.fn(async () => 3);
+const mockToast = jest.fn();
+
+jest.mock("@/components/share/CardThemePicker", () => ({
+  CardThemePicker: () => null,
+  useSelectedCardTheme: () => ({ themeId: "dawn", select: jest.fn() }),
+}));
+
+jest.mock("@/src/hooks/useBaitWallet", () => ({
+  useBaitWallet: () => ({ claimShareBait: mockClaimShareBait }),
+}));
+
 jest.mock("@/src/contexts/FieldNoticeContext", () => ({
-  useFieldNotice: () => ({ alert: mockAlert }),
+  useFieldNotice: () => ({ alert: mockAlert, toast: mockToast }),
 }));
 
 jest.mock("@/src/lib/analytics", () => ({
@@ -98,6 +110,28 @@ describe("ShareCatchCardModal", () => {
     expect(mockCapture).toHaveBeenCalledTimes(1);
     expect(mockAlert).not.toHaveBeenCalled();
     expect(mockShareOpen).toHaveBeenCalledTimes(1);
+    // 실제로 공유했으니 하루 한 번 공유 미끼를 받고 알려 준다.
+    expect(mockClaimShareBait).toHaveBeenCalledTimes(1);
+    expect(mockToast).toHaveBeenCalledWith("공유 미끼 +3");
+    act(() => renderer!.unmount());
+  });
+
+  it("공유 창을 그냥 닫으면 미끼를 받지 않는다", async () => {
+    mockClaimShareBait.mockClear();
+    mockCapture.mockResolvedValue("file:///tmp/share.png");
+    mockShareOpen.mockResolvedValue({ success: false, dismissedAction: true });
+    let renderer: TestRenderer.ReactTestRenderer;
+
+    await act(async () => {
+      renderer = TestRenderer.create(
+        <ShareCatchCardModal item={item} visible onClose={jest.fn()} source="archive" />,
+      );
+    });
+    const share = renderer!.root.findByProps({ accessibilityLabel: "이미지로 공유하기" });
+    await act(async () => {
+      await share.props.onPress();
+    });
+    expect(mockClaimShareBait).not.toHaveBeenCalled();
     act(() => renderer!.unmount());
   });
 });

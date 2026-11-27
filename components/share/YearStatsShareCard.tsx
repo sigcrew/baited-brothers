@@ -1,10 +1,13 @@
 import { Image, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
+import { CardBackdrop } from "@/components/share/CardBackdrop";
+import { EdgeBurn, ThemedPhoto, photoTextShadow } from "@/components/share/ThemedPhoto";
 import { SHARE_JOIN_URL } from "@/src/lib/shareCard";
 import { yearHeroFigures, type YearStats } from "@/src/lib/yearStats";
+import { getField60Illustration } from "@/src/data/field60Illustrations";
+import { getCardTheme, type CardThemeStyle } from "@/src/theme/cardThemes";
 import {
-  FIELD_COLORS,
   antonNumberStyle,
   bodyExtraBoldFont,
   bodyFont,
@@ -12,19 +15,18 @@ import {
   monoFont,
 } from "@/src/theme/fieldJournal";
 
-// 조과 공유 카드와 같은 공용 팔레트를 써서 두 카드가 한 시리즈로 보이게 한다.
-const COLORS = {
-  paper: FIELD_COLORS.cream,
-  ink: FIELD_COLORS.ink,
-  teal: FIELD_COLORS.teal,
-  orange: FIELD_COLORS.orange,
-  photo: FIELD_COLORS.photo,
-  qr: FIELD_COLORS.creamLight,
-};
+// 색은 고른 카드 테마에서 온다. 조과 카드와 같은 이름(paper·ink·teal·orange)으로 읽는다.
+const colorsOf = (theme: CardThemeStyle) => ({
+  paper: theme.paper,
+  ink: theme.ink,
+  teal: theme.rule,
+  orange: theme.accent,
+  qr: theme.qrBackground,
+  qrInk: theme.qrInk,
+});
 
 const BRAND_ICON = require("@/assets/images/card-app-icon-transparent.png");
 const PAPER_TEXTURE = require("@/assets/images/design/catch-card-paper-texture.png");
-const SEA_PHOTO = require("@/assets/images/design/first-trip-cover-v1.png");
 
 const formatSize = (value: number) =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -33,36 +35,62 @@ const formatSize = (value: number) =>
 const BestStamp = ({
   best,
   px,
+  theme,
 }: {
   best: NonNullable<YearStats["biggest"]>;
   px: (value: number) => number;
-}) => (
+  theme: CardThemeStyle;
+}) => {
+  const COLORS = colorsOf(theme);
+  // 밀랍 봉인: 붉은 밀랍 위에 종이색 글자. 바깥에 한 겹 더 번진 밀랍을 깔아 손으로 찍은 느낌을 낸다.
+  const wax = theme.stampStyle === "wax";
+  const stampInk = wax ? theme.qrBackground : COLORS.orange;
+  return (
   <View
     style={{
       width: px(82),
       height: px(82),
       borderRadius: px(41),
       borderWidth: px(2),
-      borderColor: COLORS.orange,
-      backgroundColor: COLORS.paper,
+      borderColor: wax ? "rgba(0,0,0,0.25)" : COLORS.orange,
+      backgroundColor: wax ? COLORS.orange : COLORS.paper,
+      shadowColor: "#000",
+      shadowOpacity: wax ? 0.35 : 0,
+      shadowRadius: px(3),
+      shadowOffset: { width: px(1), height: px(2) },
       alignItems: "center",
       justifyContent: "center",
       transform: [{ rotate: "-10deg" }],
     }}
   >
+    {wax ? (
+      <View
+        style={{
+          position: "absolute",
+          top: -px(5),
+          left: -px(3),
+          width: px(90),
+          height: px(86),
+          borderRadius: px(44),
+          backgroundColor: COLORS.orange,
+          opacity: 0.55,
+          transform: [{ rotate: "18deg" }],
+        }}
+      />
+    ) : null}
     <View
       style={{
         position: "absolute",
         inset: px(4),
         borderRadius: px(37),
         borderWidth: px(1),
-        borderColor: COLORS.orange,
+        borderColor: stampInk,
         borderStyle: "dashed",
       }}
     />
     <Text
       style={{
-        color: COLORS.orange,
+        color: stampInk,
         fontFamily: monoFont,
         fontSize: px(6.5),
         letterSpacing: px(1),
@@ -73,7 +101,7 @@ const BestStamp = ({
     <Text
       style={{
         marginTop: -px(3),
-        color: COLORS.orange,
+        color: stampInk,
         ...antonNumberStyle(px(21)),
       }}
     >
@@ -84,7 +112,7 @@ const BestStamp = ({
       style={{
         maxWidth: px(60),
         marginTop: -px(3),
-        color: COLORS.orange,
+        color: stampInk,
         fontFamily: bodyExtraBoldFont,
         fontSize: px(9),
         lineHeight: px(12),
@@ -93,16 +121,20 @@ const BestStamp = ({
       {best.name}
     </Text>
   </View>
-);
+  );
+};
 
 /** 열두 달을 자 눈금처럼: 잡은 달은 눈금이 길고, 가장 많이 잡은 달은 주황. */
 const MonthRuler = ({
   stats,
   px,
+  theme,
 }: {
   stats: YearStats;
   px: (value: number) => number;
+  theme: CardThemeStyle;
 }) => {
+  const COLORS = colorsOf(theme);
   const max = Math.max(1, ...stats.monthlyCatches);
   return (
     <View>
@@ -155,19 +187,21 @@ const MonthRuler = ({
 export const YearStatsShareCard = ({
   stats,
   width,
+  themeId,
 }: {
   stats: YearStats;
   width: number;
+  themeId?: string | null;
 }) => {
   const scale = width / 360;
   const px = (value: number) => value * scale;
+  const theme = getCardTheme(themeId);
+  const COLORS = colorsOf(theme);
   const figures = yearHeroFigures(stats);
-  // 하늘이 밝은 사진이라 글자 뒤에 옅은 그림자를 깔아 읽히게 한다.
-  const photoText = {
-    textShadowColor: "rgba(11,39,48,0.55)",
-    textShadowOffset: { width: 0, height: px(1) },
-    textShadowRadius: px(8),
-  };
+  const photoText = photoTextShadow(theme, px);
+  // 어탁 테마는 사진 대신 대표 어종(최대어, 없으면 가장 많이 잡은 어종)을 먹으로 찍는다.
+  const featuredSortOrder = stats.biggest?.sortOrder ?? stats.topSpecies[0]?.sortOrder ?? null;
+  const inkFish = getField60Illustration(featuredSortOrder, "color");
 
   return (
     <View
@@ -187,9 +221,11 @@ export const YearStatsShareCard = ({
           inset: 0,
           width: "112%",
           height: "112%",
-          opacity: 0.24,
+          opacity: theme.textureOpacity,
         }}
       />
+      {theme.edgeBurn ? <EdgeBurn color={theme.edgeBurn} px={px} /> : null}
+      <CardBackdrop theme={theme} />
 
       <View
         style={{
@@ -202,7 +238,8 @@ export const YearStatsShareCard = ({
         <View
           style={{
             flex: 1,
-            borderWidth: px(1),
+            borderWidth: px(theme.ropeFrame ? 1.5 : 1),
+            borderStyle: theme.ropeFrame ? "dashed" : "solid",
             borderColor: COLORS.teal,
             paddingHorizontal: px(12),
             paddingTop: px(7),
@@ -255,32 +292,12 @@ export const YearStatsShareCard = ({
 
           {/* 바다 사진 창: 사진 위에 연도를 크게 올린다. */}
           <View style={{ flex: 1, marginTop: px(9) }}>
-            <View
-              style={{
-                flex: 1,
-                overflow: "hidden",
-                borderWidth: px(1),
-                borderColor: COLORS.ink,
-                backgroundColor: COLORS.photo,
-              }}
-            >
-              <Image
-                source={SEA_PHOTO}
-                resizeMode="cover"
-                style={{ position: "absolute", width: "100%", height: "100%" }}
-              />
-              <View
-                style={{
-                  position: "absolute",
-                  inset: 0,
-                  backgroundColor: "rgba(11,39,48,0.22)",
-                }}
-              />
+            <ThemedPhoto theme={theme} px={px} inkFish={inkFish} style={{ flex: 1 }}>
               <View style={{ padding: px(12) }}>
                 <Text
                   style={{
                     ...photoText,
-                    color: COLORS.paper,
+                    color: theme.photoText,
                     fontFamily: monoFont,
                     fontSize: px(10),
                     letterSpacing: px(2),
@@ -292,7 +309,7 @@ export const YearStatsShareCard = ({
                   style={{
                     ...photoText,
                     marginTop: -px(2),
-                    color: COLORS.paper,
+                    color: theme.photoText,
                     ...antonNumberStyle(px(78)),
                   }}
                 >
@@ -302,7 +319,7 @@ export const YearStatsShareCard = ({
                   style={{
                     ...photoText,
                     marginTop: -px(10),
-                    color: COLORS.paper,
+                    color: theme.photoText,
                     fontFamily: displayFont,
                     fontSize: px(22),
                     lineHeight: px(28),
@@ -311,19 +328,19 @@ export const YearStatsShareCard = ({
                   나의 낚시 일지
                 </Text>
               </View>
-            </View>
+            </ThemedPhoto>
             {stats.biggest ? (
               <View
                 style={{ position: "absolute", right: -px(4), bottom: -px(14) }}
               >
-                <BestStamp best={stats.biggest} px={px} />
+                <BestStamp best={stats.biggest} px={px} theme={theme} />
               </View>
             ) : null}
           </View>
 
           {/* 열두 달 눈금 */}
           <View style={{ marginTop: px(16) }}>
-            <MonthRuler stats={stats} px={px} />
+            <MonthRuler stats={stats} px={px} theme={theme} />
           </View>
 
           {/* 많이 잡은 어종: 숫자만으로는 무엇을 잡았는지 안 보여서 세 종까지 이름을 적는다. */}
@@ -449,7 +466,7 @@ export const YearStatsShareCard = ({
               <QRCode
                 value={SHARE_JOIN_URL}
                 size={px(38)}
-                color={COLORS.ink}
+                color={COLORS.qrInk}
                 backgroundColor={COLORS.qr}
                 ecl="M"
               />

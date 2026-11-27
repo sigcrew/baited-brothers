@@ -606,9 +606,60 @@ export type Database = {
         }
         Relationships: []
       }
+      bait_ledger: {
+        Row: {
+          id: string
+          user_id: string
+          amount: number
+          reason: string
+          ref_id: string
+          created_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      card_themes: {
+        Row: {
+          id: string
+          name: string
+          description: string
+          tier: "default" | "starter" | "standard" | "premium" | "seasonal" | "honor" | "legendary"
+          price: number
+          sale_starts_at: string | null
+          sale_ends_at: string | null
+          sort_order: number
+          is_active: boolean
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
+      user_card_themes: {
+        Row: {
+          user_id: string
+          theme_id: string
+          acquired_at: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
     }
     Views: { [_ in never]: never }
     Functions: {
+      get_bait_wallet: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      claim_share_bait: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      buy_card_theme: {
+        Args: { p_theme_id: string }
+        Returns: Json
+      }
       consume_ai_identification_quota: {
         Args: Record<PropertyKey, never>
         Returns: {

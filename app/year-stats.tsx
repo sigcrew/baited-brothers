@@ -17,9 +17,11 @@ import ViewShot, { type ViewShotRef } from "react-native-view-shot";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
+import { CardThemePicker, useSelectedCardTheme } from "@/components/share/CardThemePicker";
 import { YearStatsShareCard } from "@/components/share/YearStatsShareCard";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { getField60Illustration } from "@/src/data/field60Illustrations";
+import { useBaitWallet } from "@/src/hooks/useBaitWallet";
 import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import { trackAnalyticsEvent } from "@/src/lib/analytics";
@@ -121,7 +123,7 @@ const YearStatsScreen = () => {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
-  const { alert } = useFieldNotice();
+  const { alert, toast } = useFieldNotice();
   const { catches, isLoading: catchesLoading, isLoggedIn } = useUserCatches();
   const { trips, isLoading: tripsLoading } = useFishingTrips();
   const years = useMemo(
@@ -142,6 +144,8 @@ const YearStatsScreen = () => {
   const [shareVisible, setShareVisible] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const shotRef = useRef<ViewShotRef>(null);
+  const { themeId: cardThemeId, select: selectCardTheme } = useSelectedCardTheme();
+  const { claimShareBait } = useBaitWallet();
 
   const isLoading = catchesLoading || tripsLoading;
 
@@ -175,7 +179,7 @@ const YearStatsScreen = () => {
         trip_count: stats.tripCount,
         catch_count: stats.catchCount,
       });
-      await Share.open({
+      const result = await Share.open({
         title: `${year} 나의 낚시`,
         message: yearShareMessage(stats),
         url: uri,
@@ -184,6 +188,11 @@ const YearStatsScreen = () => {
         failOnCancel: false,
         useInternalStorage: true,
       });
+      // 실제로 공유했을 때만 하루 한 번 미끼를 받는다.
+      if (result?.success) {
+        const earned = await claimShareBait();
+        if (earned > 0) toast(`공유 미끼 +${earned}`);
+      }
     } catch (error) {
       void trackAnalyticsEvent("share_card_failed", { source: "year_stats" });
       void alert({
@@ -789,11 +798,17 @@ const YearStatsScreen = () => {
               paddingBottom: insets.bottom + 110,
             }}
           >
+            <CardThemePicker
+              value={cardThemeId}
+              onChange={selectCardTheme}
+              disabled={isSharing}
+              onOpenShop={() => setShareVisible(false)}
+            />
             <ViewShot
               ref={shotRef}
               options={{ format: "png", quality: 1, result: "tmpfile" }}
             >
-              <YearStatsShareCard stats={stats} width={cardWidth} />
+              <YearStatsShareCard stats={stats} width={cardWidth} themeId={cardThemeId} />
             </ViewShot>
             <Text
               className="mt-4 text-center text-[12px] leading-5"
