@@ -140,8 +140,8 @@ const ShopScreen = () => {
     if (balance < offer.price) {
       await alert({
         eyebrow: "BAIT SHOP",
-        title: `${offer.name}까지 미끼 ${offer.price - balance}개`,
-        message: "조과를 기록하고 출조를 마치면 미끼가 모여요. 모으는 방법은 아래 안내를 보세요.",
+        title: `미끼가 ${offer.price - balance}개 모자라요`,
+        message: `${offer.name} 테마는 미끼 ${offer.price}개예요. 조과를 기록하고 출조를 마치면 미끼가 모여요. 모으는 방법은 아래 안내를 보세요.`,
       });
       return;
     }
@@ -157,7 +157,7 @@ const ShopScreen = () => {
     const result = await buyTheme(offer.id);
     setBuyingId(null);
     if (result.ok) {
-      toast(`${offer.name} 테마를 손에 넣었어요. 공유 창에서 고를 수 있어요.`);
+      toast(`${offer.name} 테마를 얻었어요. 공유 창에서 골라 보세요.`);
       return;
     }
     await alert({

@@ -52,7 +52,6 @@ export type CardThemeStyle = {
 };
 
 const DAWN_PHOTO = require("@/assets/images/design/first-trip-cover-v1.png");
-const HARBOR_PHOTO = require("@/assets/images/design/daecheon-harbor-hero-v2.png");
 
 export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
   dawn: {
@@ -80,9 +79,10 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: FIELD_COLORS.teal,
     accent: FIELD_COLORS.orange,
     photoBackdrop: FIELD_COLORS.photo,
-    photo: HARBOR_PHOTO,
-    photoAlign: "center",
-    photoOverlay: "rgba(18,59,58,0.2)",
+    // 세로 사진에서 등대가 도장 바로 위 오른쪽에 오도록 4:3으로 잘라 둔 전용 사진
+    photo: require("@/assets/images/design/themes/harbor-sea.jpg"),
+    photoAlign: "frame",
+    photoOverlay: "rgba(18,59,58,0.16)",
     photoText: "#FFFFFF",
     photoTextGlow: "dark",
     qrBackground: "#FFFFFF",

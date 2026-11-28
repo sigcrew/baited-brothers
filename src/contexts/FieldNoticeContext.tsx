@@ -8,7 +8,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import { Text, View } from "react-native";
+import { Text, View, useWindowDimensions } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { FieldAlertModal } from "@/components/design/FieldAlertModal";
@@ -59,6 +59,7 @@ const FieldNoticeContext = createContext<FieldNoticeContextValue | null>(null);
 
 export const FieldNoticeProvider = ({ children }: PropsWithChildren) => {
   const insets = useSafeAreaInsets();
+  const { width: windowWidth } = useWindowDimensions();
   const [notice, setNotice] = useState<ActiveNotice | null>(null);
   const noticeRef = useRef<ActiveNotice | null>(null);
   const [toastNotice, setToastNotice] = useState<ToastOptions | null>(null);
@@ -145,8 +146,11 @@ export const FieldNoticeProvider = ({ children }: PropsWithChildren) => {
         <View
           pointerEvents="none"
           accessibilityLiveRegion="polite"
-          className="absolute left-5 right-5 flex-row items-center border bg-white px-4 py-3"
+          className="absolute flex-row items-center border bg-white px-4 py-3"
           style={{
+            // left/right만 주면 긴 문구에서 오른쪽이 화면 밖으로 나가서 폭을 직접 정한다.
+            left: 20,
+            width: windowWidth - 40,
             bottom: insets.bottom + 84,
             borderColor: FIELD_COLORS.ink,
             shadowColor: FIELD_COLORS.ink,
@@ -164,7 +168,7 @@ export const FieldNoticeProvider = ({ children }: PropsWithChildren) => {
           >
             {toastNotice.message}
           </Text>
-          <Text className="text-[9px] tracking-[1px]" style={{ color: toastColor, fontFamily: monoFont }}>
+          <Text className="ml-3 text-[9px] tracking-[1px]" style={{ color: toastColor, fontFamily: monoFont }}>
             NOTICE
           </Text>
         </View>
