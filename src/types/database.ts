@@ -670,6 +670,22 @@ export type Database = {
         Args: { p_theme_id: string }
         Returns: Json
       }
+      get_friend_overview: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      request_friend: {
+        Args: { p_code: string }
+        Returns: Json
+      }
+      respond_friend_request: {
+        Args: { p_user: string; p_accept: boolean }
+        Returns: Json
+      }
+      remove_friend: {
+        Args: { p_user: string; p_block?: boolean }
+        Returns: Json
+      }
       consume_ai_identification_quota: {
         Args: Record<PropertyKey, never>
         Returns: {

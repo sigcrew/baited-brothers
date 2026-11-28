@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import { useBaitWallet } from "@/src/hooks/useBaitWallet";
+import { useFriends } from "@/src/hooks/useFriends";
 import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { useUserAvatar } from "@/src/hooks/useUserAvatar";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
@@ -71,6 +72,7 @@ const ProfileScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { wallet: baitWallet, isUnavailable: baitUnavailable } = useBaitWallet();
+  const { overview: friends, isUnavailable: friendsUnavailable } = useFriends();
   const { session, signOut } = useAuth();
   const { catches, unlockedFishIds } = useUserCatches();
   // 한 해 돌아보기는 홈과 같이 연말(12월~다음 해 1월 15일)에만 보인다. 1월에는 지난해를 가리킨다.
@@ -214,6 +216,15 @@ const ProfileScreen = () => {
         detailUnit="미끼"
         onPress={() => router.push("/shop")}
       />
+      {session && !friendsUnavailable ? (
+        <ProfileRow
+          icon="users"
+          label="친구"
+          detail={friends.incoming.length > 0 ? `+${friends.incoming.length}` : friends.friends.length > 0 ? String(friends.friends.length) : undefined}
+          detailUnit={friends.incoming.length > 0 ? "요청" : "명"}
+          onPress={() => router.push("/friends")}
+        />
+      ) : null}
       <ProfileRow
         icon="address-card-o"
         label="내 조과 카드"

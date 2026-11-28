@@ -102,6 +102,7 @@ const RootLayoutNav = () => {
                 <Stack.Screen name="regulations" options={{ headerShown: false }} />
                 <Stack.Screen name="year-stats" options={{ headerShown: false }} />
                 <Stack.Screen name="shop" options={{ headerShown: false }} />
+                <Stack.Screen name="friends" options={{ headerShown: false }} />
                 <Stack.Screen
                   name="settings/feedback"
                   options={{ headerShown: false }}
