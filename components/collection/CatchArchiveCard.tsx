@@ -302,6 +302,8 @@ export const CatchArchiveCard = ({
     item.verification_status === "unverified";
   const titleLength = Array.from(title.replace(/\s+/g, "")).length;
   const compactTitleFontSize = titleLength >= 4 ? 17 : titleLength === 3 ? 23 : 27;
+  // 펼친 카드 이름 칸은 도장 자리 두 개를 빼면 약 210pt. 한글 한 자가 글자 크기만큼 차지한다.
+  const detailTitleFontSize = Math.min(52, Math.floor(205 / Math.max(titleLength, 1)));
   const headerMetaLineHeight = compact ? 10 : 18;
   const stampSlotWidth = compact ? 36 : 68;
 
@@ -488,13 +490,14 @@ export const CatchArchiveCard = ({
                 <View style={{ width: stampSlotWidth }} />
                 <View className="flex-1 items-center">
                   <Text
+                    // iOS 자동 축소(adjustsFontSizeToFit)가 이 자리에서 글자를 점처럼 줄여 버려서
+                    // 작은 카드처럼 이름 길이로 크기를 정한다.
                     numberOfLines={1}
-                    adjustsFontSizeToFit
                     style={{
-                      alignSelf: "stretch",
+                      width: "100%",
                       color: CARD_COLORS.ink,
                       fontFamily: displayFont,
-                      fontSize: 52,
+                      fontSize: detailTitleFontSize,
                       lineHeight: 62,
                       textAlign: "center",
                     }}
