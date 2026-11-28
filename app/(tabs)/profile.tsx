@@ -17,25 +17,29 @@ import {
 } from "@/src/data/badges";
 import { formatMemberSince, pickDisplayName } from "@/src/lib/userProfile";
 import { displayBalance } from "@/src/lib/bait";
-import { kstYearMonth } from "@/src/lib/yearStats";
+import { yearReviewWindow } from "@/src/lib/yearStats";
 import { FIELD_COLORS, antonNumberStyle, bodyExtraBoldFont, bodyFont, bodySemiBoldFont, monoFont } from "@/src/theme/fieldJournal";
 
 const YEAR_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
 
 const PROFILE_IMAGE = require("@/assets/images/adaptive-icon-baited.png");
 
-const ProfileRow = ({ icon, label, color = FIELD_COLORS.ink, detail, onPress }: { icon: React.ComponentProps<typeof FontAwesome>["name"]; label: string; color?: string; detail?: string; onPress?: () => void }) => (
-  <TouchableOpacity onPress={onPress} disabled={!onPress} className="flex-row items-center border-b px-3 py-4" style={{ borderColor: FIELD_COLORS.rule }}>
-    <View className="h-7 w-9 items-center justify-center">
-      <FontAwesome name={icon} size={22} color={color} style={{ transform: [{ translateY: -1 }] }} />
+const ProfileRow = ({ icon, label, color = FIELD_COLORS.ink, detail, detailUnit, onPress }: { icon: React.ComponentProps<typeof FontAwesome>["name"]; label: string; color?: string; detail?: string; detailUnit?: string; onPress?: () => void }) => (
+  <TouchableOpacity onPress={onPress} disabled={!onPress} className="flex-row items-center border-b py-4" style={{ borderColor: FIELD_COLORS.rule }}>
+    {/* 아이콘마다 폭이 달라서(지도 핀은 좁고 신분증은 넓다) 같은 칸 가운데에 두고, 글자는 늘 같은 자리에서 시작한다. */}
+    <View style={{ width: 30, height: 24, alignItems: "center", justifyContent: "center" }}>
+      <FontAwesome name={icon} size={19} color={color} />
     </View>
-    <Text className="flex-1 text-[16px] leading-6" style={{ color, fontFamily: bodySemiBoldFont }}>{label}</Text>
+    <Text className="ml-3 flex-1 text-[16px] leading-6" style={{ color, fontFamily: bodySemiBoldFont }}>{label}</Text>
     {detail ? (
-      <Text className="mr-2" style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(17) }}>{detail}</Text>
+      <View className="mr-3 flex-row items-baseline">
+        <Text style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(17) }}>{detail}</Text>
+        {detailUnit ? (
+          <Text className="ml-1 text-[12px]" style={{ color: FIELD_COLORS.orange, fontFamily: bodySemiBoldFont }}>{detailUnit}</Text>
+        ) : null}
+      </View>
     ) : null}
-    <View className="h-7 w-7 items-center justify-center">
-      <FontAwesome name="long-arrow-right" size={21} color={color} style={{ transform: [{ translateY: -1 }] }} />
-    </View>
+    <FontAwesome name="long-arrow-right" size={19} color={color} />
   </TouchableOpacity>
 );
 
@@ -69,7 +73,8 @@ const ProfileScreen = () => {
   const { wallet: baitWallet, isUnavailable: baitUnavailable } = useBaitWallet();
   const { session, signOut } = useAuth();
   const { catches, unlockedFishIds } = useUserCatches();
-  const currentYear = kstYearMonth(Date.now()).year;
+  // 한 해 돌아보기는 홈과 같이 연말(12월~다음 해 1월 15일)에만 보인다. 1월에는 지난해를 가리킨다.
+  const yearReview = yearReviewWindow();
   const { trips } = useFishingTrips();
   const avatarUrl = useUserAvatar();
   const { confirm } = useFieldNotice();
@@ -158,12 +163,12 @@ const ProfileScreen = () => {
         ))}
       </View>
       ) : null}
-      {session ? (
+      {session && yearReview ? (
         <TouchableOpacity
           accessibilityRole="button"
-          accessibilityLabel={`${currentYear}년 한 해 낚시 기록 보기`}
+          accessibilityLabel={`${yearReview.year}년 한 해 낚시 기록 보기`}
           activeOpacity={0.88}
-          onPress={() => router.push("/year-stats")}
+          onPress={() => router.push({ pathname: "/year-stats", params: { year: String(yearReview.year) } })}
           className="mb-5 flex-row items-stretch border"
           style={{ borderColor: FIELD_COLORS.ink, backgroundColor: FIELD_COLORS.cream }}
         >
@@ -179,7 +184,7 @@ const ProfileScreen = () => {
                 textShadowRadius: 6,
               }}
             >
-              {currentYear}
+              {yearReview.year}
             </Text>
           </View>
           <View className="flex-1 px-4 py-3.5">
@@ -187,7 +192,7 @@ const ProfileScreen = () => {
               FISHING YEAR IN REVIEW
             </Text>
             <Text className="mt-1 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
-              {currentYear} 나의 낚시 돌아보기
+              {yearReview.year} 나의 낚시 돌아보기
             </Text>
             <Text className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               출조·조과·최대어를 한 장의 카드로
@@ -205,7 +210,8 @@ const ProfileScreen = () => {
       <ProfileRow
         icon="shopping-bag"
         label="미끼 상점"
-        detail={baitUnavailable ? undefined : `${displayBalance(baitWallet)} 미끼`}
+        detail={baitUnavailable ? undefined : String(displayBalance(baitWallet))}
+        detailUnit="미끼"
         onPress={() => router.push("/shop")}
       />
       <ProfileRow

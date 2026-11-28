@@ -2,9 +2,12 @@ import { useCallback, useMemo } from "react";
 
 import { useAuth } from "@/src/contexts/AuthContext";
 import {
+  DEFAULT_BAIT_RULES,
   EMPTY_WALLET,
+  parseBaitRules,
   parseBuyResult,
   parseWallet,
+  type BaitRules,
   type BaitWallet,
   type BuyResult,
   type CardThemeOffer,
@@ -38,6 +41,21 @@ export const cardThemeOffersResource = createSharedResource<CardThemeOffer[]>({
     return (data ?? []) as CardThemeOffer[];
   },
 });
+
+// 지급 규칙(안내 문구용). 실제 지급은 서버가 하고, 앱은 같은 표를 읽어 보여 주기만 한다.
+export const baitRulesResource = createSharedResource<BaitRules>({
+  name: "bait-rules",
+  staleAfterMs: 30 * 60 * 1_000,
+  load: async () => {
+    const { data, error } = await supabase.from("bait_rules").select("key, value");
+    if (error) throw error;
+    return parseBaitRules(data);
+  },
+});
+
+/** 상점 안내에 쓸 지급 규칙. 서버에서 못 읽으면 앱에 든 기본값을 쓴다. */
+export const useBaitRules = (): BaitRules =>
+  baitRulesResource.useSharedResource("all", DEFAULT_BAIT_RULES).data;
 
 export const useBaitWallet = () => {
   const { session } = useAuth();

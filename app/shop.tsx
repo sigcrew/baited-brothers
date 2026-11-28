@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { YearStatsShareCard } from "@/components/share/YearStatsShareCard";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
-import { useBaitWallet } from "@/src/hooks/useBaitWallet";
+import { useBaitRules, useBaitWallet } from "@/src/hooks/useBaitWallet";
 import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import {
-  BAIT_EARNING_GUIDE,
+  buildEarningGuide,
+  earningCapNote,
   arrangeShelf,
   buyFailureMessage,
   displayBalance,
@@ -118,6 +119,7 @@ const ShopScreen = () => {
   const { width: windowWidth } = useWindowDimensions();
   const { alert, confirm, toast } = useFieldNotice();
   const { wallet, offers, isLoading, isUnavailable, refresh, buyTheme } = useBaitWallet();
+  const baitRules = useBaitRules();
   const { catches } = useUserCatches();
   const { trips } = useFishingTrips();
   const [previewId, setPreviewId] = useState<CardThemeId>("dawn");
@@ -306,7 +308,7 @@ const ShopScreen = () => {
               HOW TO EARN
             </Text>
           </View>
-          {BAIT_EARNING_GUIDE.map((row) => (
+          {buildEarningGuide(baitRules).map((row) => (
             <View key={row.label} className="flex-row items-center border-b py-3" style={{ borderColor: FIELD_COLORS.rule }}>
               <View className="min-w-0 flex-1">
                 <Text className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
@@ -320,7 +322,7 @@ const ShopScreen = () => {
             </View>
           ))}
           <Text className="mt-3 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
-            같은 사진을 다시 올리거나 기록을 지우면 받은 미끼는 돌아가요. 한 주에 조과로 받을 수 있는 미끼는 200개까지예요.
+            {earningCapNote(baitRules)}
           </Text>
         </View>
       </ScrollView>

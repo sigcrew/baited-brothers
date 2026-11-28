@@ -1,8 +1,12 @@
 import {
+  DEFAULT_BAIT_RULES,
   arrangeShelf,
+  buildEarningGuide,
   buyFailureMessage,
   displayBalance,
+  earningCapNote,
   formatSaleWindow,
+  parseBaitRules,
   parseBuyResult,
   parseWallet,
   shelfState,
@@ -86,5 +90,31 @@ describe("purchase helpers", () => {
     expect(formatSaleWindow(winter, NOW)).toBe("12.1부터 판매");
     expect(formatSaleWindow(winter, Date.parse("2026-12-10T00:00:00Z"))).toBe("2.28까지 한정");
     expect(formatSaleWindow(offer({}), NOW)).toBeNull();
+  });
+});
+
+describe("earning guide from server rules", () => {
+  it("falls back to the built-in rules when the server rows are missing or junk", () => {
+    expect(parseBaitRules(null)).toEqual(DEFAULT_BAIT_RULES);
+    expect(parseBaitRules([{ key: "share", value: "9" }, { key: "unknown", value: 5 }, null])).toEqual(DEFAULT_BAIT_RULES);
+  });
+
+  it("shows the numbers the server actually pays", () => {
+    const rules = parseBaitRules([
+      { key: "catch_verified", value: 12 },
+      { key: "catch_unverified", value: 4 },
+      { key: "catch_per_trip_cap", value: 3 },
+      { key: "catch_weekly_bait_cap", value: 150 },
+    ]);
+    const guide = buildEarningGuide(rules);
+    expect(guide[0]).toEqual({ label: "인증된 조과", amount: "+12", note: "출조당 3마리, 하루 8마리까지" });
+    expect(guide[1]).toEqual({ label: "미인증 조과", amount: "+4", note: "나중에 인증되면 +8" });
+    expect(earningCapNote(rules)).toContain("하루 50개, 한 주 150개까지");
+  });
+
+  it("hides a reward the server has switched off", () => {
+    const guide = buildEarningGuide(parseBaitRules([{ key: "share", value: 0 }]));
+    expect(guide.map((row) => row.label)).not.toContain("카드 공유");
+    expect(guide).toHaveLength(6);
   });
 });

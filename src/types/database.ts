@@ -619,6 +619,16 @@ export type Database = {
         Update: never
         Relationships: []
       }
+      bait_rules: {
+        Row: {
+          key: string
+          value: number
+          note: string
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       card_themes: {
         Row: {
           id: string
