@@ -8,12 +8,14 @@ import { FIELD_COLORS } from "@/src/theme/fieldJournal";
  */
 export type CardThemeId = "dawn" | "harbor" | "night" | "rock" | "pirate" | "gyotaku" | "winter" | "honor";
 
-export type CardThemeDecoration = "none" | "stars" | "snow" | "treasure";
+export type CardThemeDecoration = "none" | "stars" | "snow";
 
 export type CardThemeStyle = {
   id: CardThemeId;
   /** 카드 바탕 종이 */
   paper: string;
+  /** 카드 전체에 까는 전용 이미지 */
+  paperImage?: ImageSourcePropType;
   /** 종이 질감 투명도(0이면 질감 없음) */
   textureOpacity: number;
   /** 글자·바깥 테두리 */
@@ -24,12 +26,10 @@ export type CardThemeStyle = {
   accent: string;
   /** 사진 칸 바탕(사진이 없거나 늦게 뜰 때) */
   photoBackdrop: string;
-  /** 사진 칸에 깔 사진. null이면 art가 정한 그림(없으면 어탁)을 그린다. */
+  /** 사진 칸에 깔 사진. null이면 어종 그림을 어탁처럼 그린다. */
   photo: ImageSourcePropType | null;
-  /** 사진 대신 그릴 그림 */
-  art?: "inkFish" | "treasureMap";
   /** 사진의 어느 부분을 보여 줄지(위·가운데·아래) */
-  photoAlign: "top" | "center" | "bottom";
+  photoAlign: "top" | "center" | "bottom" | "frame";
   /** 사진 위 덮개 색 */
   photoOverlay: string;
   /** 사진 위 큰 글자 색 */
@@ -42,7 +42,7 @@ export type CardThemeStyle = {
   qrInk: string;
   decoration: CardThemeDecoration;
   /** 카드 전체 배경 그림 */
-  backdrop?: "parchment" | "stars" | "snow";
+  backdrop?: "stars" | "snow";
   /** 카드 가장자리를 그을린 듯 어둡게(양피지). null이면 없음. */
   edgeBurn?: string | null;
   /** 안쪽 테두리를 밧줄처럼 점선으로 */
@@ -97,9 +97,9 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: "#5F9AA8",
     accent: "#FFB347",
     photoBackdrop: "#081521",
-    photo: DAWN_PHOTO,
-    photoAlign: "center",
-    photoOverlay: "rgba(4,14,28,0.62)",
+    photo: require("@/assets/images/design/themes/night-sea.png"),
+    photoAlign: "frame",
+    photoOverlay: "transparent",
     photoText: "#F1E9D6",
     photoTextGlow: "dark",
     qrBackground: "#F1E9D6",
@@ -115,11 +115,11 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: "#69737A",
     accent: "#C8462B",
     photoBackdrop: "#9EA3A3",
-    photo: DAWN_PHOTO,
-    photoAlign: "bottom",
-    photoOverlay: "rgba(42,46,49,0.18)",
-    photoText: "#F4F1EA",
-    photoTextGlow: "dark",
+    photo: require("@/assets/images/design/themes/rock-coast.png"),
+    photoAlign: "frame",
+    photoOverlay: "transparent",
+    photoText: "#1C2226",
+    photoTextGlow: "none",
     qrBackground: "#F4F1EA",
     qrInk: "#2A2E31",
     decoration: "none",
@@ -128,21 +128,20 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     id: "pirate",
     // 오래된 보물 지도: 누렇게 바랜 양피지, 그을린 갈색 잉크, 붉은 X 표시
     paper: "#E6CF9E",
+    paperImage: require("@/assets/images/design/themes/pirate-parchment.png"),
     textureOpacity: 0.5,
     ink: "#3A2213",
     rule: "#8B5A2B",
     accent: "#A3161A",
     photoBackdrop: "#E9D3A0",
-    photo: null,
-    art: "treasureMap",
-    photoAlign: "center",
+    photo: require("@/assets/images/design/themes/pirate-map.png"),
+    photoAlign: "frame",
     photoOverlay: "transparent",
     photoText: "#3A2213",
     photoTextGlow: "light",
     qrBackground: "#F3E2B8",
     qrInk: "#3A2213",
     decoration: "none",
-    backdrop: "parchment",
     ropeFrame: true,
     stampStyle: "wax",
   },
@@ -154,8 +153,8 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: "#8A7C62",
     accent: "#B3261E",
     photoBackdrop: "#EDE4CC",
-    photo: null,
-    photoAlign: "center",
+    photo: require("@/assets/images/design/themes/gyotaku-fish.png"),
+    photoAlign: "frame",
     photoOverlay: "transparent",
     photoText: "#1B1A17",
     photoTextGlow: "none",
@@ -171,9 +170,9 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: "#5C93B2",
     accent: "#D6453D",
     photoBackdrop: "#C9DCE6",
-    photo: DAWN_PHOTO,
-    photoAlign: "top",
-    photoOverlay: "rgba(205,226,238,0.28)",
+    photo: require("@/assets/images/design/themes/winter-sea.png"),
+    photoAlign: "frame",
+    photoOverlay: "transparent",
     photoText: "#12324A",
     photoTextGlow: "light",
     qrBackground: "#FFFFFF",
@@ -189,9 +188,9 @@ export const CARD_THEMES: Record<CardThemeId, CardThemeStyle> = {
     rule: "#C9A24B",
     accent: "#E2B84F",
     photoBackdrop: "#0D1013",
-    photo: DAWN_PHOTO,
-    photoAlign: "center",
-    photoOverlay: "rgba(13,16,19,0.5)",
+    photo: require("@/assets/images/design/themes/honor-sea.png"),
+    photoAlign: "frame",
+    photoOverlay: "transparent",
     photoText: "#F3E7C4",
     photoTextGlow: "dark",
     qrBackground: "#F3E7C4",
@@ -209,14 +208,6 @@ export const getCardTheme = (id: string | null | undefined): CardThemeStyle =>
   isCardThemeId(id) ? CARD_THEMES[id] : CARD_THEMES[DEFAULT_CARD_THEME_ID];
 
 /** 별·눈 장식 위치(카드마다 같은 자리에 찍히도록 고정값). 0~1 비율. */
-/** 보물 지도 장식: 왼쪽 아래에서 X까지 이어지는 점선 항로(0~1 비율). */
-export const TREASURE_ROUTE: ReadonlyArray<{ x: number; y: number }> = [
-  { x: 0.06, y: 0.92 }, { x: 0.12, y: 0.86 }, { x: 0.19, y: 0.82 }, { x: 0.27, y: 0.8 },
-  { x: 0.35, y: 0.79 }, { x: 0.42, y: 0.75 }, { x: 0.47, y: 0.69 }, { x: 0.52, y: 0.63 },
-  { x: 0.58, y: 0.58 }, { x: 0.64, y: 0.55 },
-];
-export const TREASURE_MARK = { x: 0.72, y: 0.5 };
-
 export const DECORATION_DOTS: ReadonlyArray<{ x: number; y: number; r: number }> = [
   // 사진 칸 왼쪽 위에는 연도·제목이 앉으니 오른쪽과 아래쪽에만 찍는다.
   { x: 0.66, y: 0.08, r: 1.5 }, { x: 0.78, y: 0.2, r: 1 }, { x: 0.9, y: 0.06, r: 1.3 },

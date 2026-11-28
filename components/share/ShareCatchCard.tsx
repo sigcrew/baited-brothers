@@ -7,7 +7,8 @@ import {
   SHARE_JOIN_URL,
   type ShareCatchData,
 } from "@/src/lib/shareCard";
-import { CardBackdrop } from "@/components/share/CardBackdrop";
+import type { ShareCardImageEvents } from "@/components/share/useShareCardImages";
+import { CardBackdrop, CardPaper } from "@/components/share/CardBackdrop";
 import { EdgeBurn } from "@/components/share/ThemedPhoto";
 import { getCardTheme, type CardThemeStyle } from "@/src/theme/cardThemes";
 import {
@@ -29,7 +30,6 @@ const colorsOf = (theme: CardThemeStyle) => ({
 });
 
 const BRAND_ICON = require("@/assets/images/card-app-icon-transparent.png");
-const PAPER_TEXTURE = require("@/assets/images/design/catch-card-paper-texture.png");
 const VERIFIED_STAMP = require("@/assets/images/design/catch-stamps/catch-stamp-verified.png");
 const GENERAL_STAMP = require("@/assets/images/design/catch-stamps/catch-stamp-general.png");
 const PENDING_STAMP = require("@/assets/images/design/catch-stamps/catch-stamp-pending.png");
@@ -125,12 +125,14 @@ export const ShareCatchCard = ({
   showRegion,
   variant = "mobile",
   themeId,
+  imageEvents,
 }: {
   item: ShareCatchData;
   width: number;
   showRegion: boolean;
   variant?: ShareCardVariant;
   themeId?: string | null;
+  imageEvents?: ShareCardImageEvents;
 }) => {
   const theme = getCardTheme(themeId);
   const COLORS = colorsOf(theme);
@@ -148,18 +150,14 @@ export const ShareCatchCard = ({
         backgroundColor: COLORS.paper,
       }}
     >
-      <Image
-        source={PAPER_TEXTURE}
-        resizeMode="repeat"
-        style={{ position: "absolute", inset: 0, width: "112%", height: "112%", opacity: theme.textureOpacity }}
-      />
+      <CardPaper theme={theme} imageEvents={imageEvents} />
       {theme.edgeBurn ? <EdgeBurn color={theme.edgeBurn} px={px} /> : null}
       <CardBackdrop theme={theme} />
 
       <View style={{ flex: 1, borderWidth: px(3), borderColor: COLORS.ink, padding: px(5) }}>
         <View style={{ flex: 1, borderWidth: px(theme.ropeFrame ? 1.5 : 1), borderStyle: theme.ropeFrame ? "dashed" : "solid", borderColor: COLORS.teal, paddingHorizontal: px(12), paddingTop: px(7), paddingBottom: px(7) }}>
           <View style={{ flexDirection: "row", alignItems: "center", minHeight: px(29) }}>
-            <Image source={BRAND_ICON} style={{ width: px(28), height: px(28) }} />
+            <Image {...imageEvents?.("brand")} source={BRAND_ICON} style={{ width: px(28), height: px(28) }} />
             <Text
               style={{
                 marginLeft: px(7),
@@ -210,7 +208,7 @@ export const ShareCatchCard = ({
               backgroundColor: COLORS.photo,
             }}
           >
-            <Image source={item.imageSource} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
+            <Image {...imageEvents?.("photo")} source={item.imageSource} resizeMode="cover" style={{ width: "100%", height: "100%" }} />
           </View>
 
           <Ruler sizeCm={item.sizeCm} px={px} COLORS={COLORS} />
@@ -231,6 +229,7 @@ export const ShareCatchCard = ({
               {item.fishName}
             </Text>
             <Image
+              {...imageEvents?.("stamp")}
               source={getStamp(item)}
               style={{
                 position: "absolute",

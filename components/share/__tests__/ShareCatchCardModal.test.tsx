@@ -1,4 +1,5 @@
 import React, { act } from "react";
+import { Image } from "react-native";
 import TestRenderer from "react-test-renderer";
 
 import { ShareCatchCardModal } from "@/components/share/ShareCatchCardModal";
@@ -34,23 +35,14 @@ jest.mock("react-native-share", () => ({
   open: (...args: unknown[]) => mockShareOpen(...args),
 }));
 
-jest.mock("@/components/share/ShareCatchCard", () => {
-  const ReactModule = require("react") as typeof React;
-  const { Text: MockText } =
-    require("react-native") as typeof import("react-native");
-
-  return {
-    ShareCatchCard: () =>
-      ReactModule.createElement(MockText, null, "공유 카드 이미지"),
-  };
-});
-
 const mockClaimShareBait = jest.fn(async () => 3);
 const mockToast = jest.fn();
 
+let mockTheme = "dawn";
+
 jest.mock("@/components/share/CardThemePicker", () => ({
   CardThemePicker: () => null,
-  useSelectedCardTheme: () => ({ themeId: "dawn", select: jest.fn() }),
+  useSelectedCardTheme: () => ({ themeId: mockTheme, select: jest.fn() }),
 }));
 
 jest.mock("@/src/hooks/useBaitWallet", () => ({
@@ -76,9 +68,18 @@ const item = {
   verificationStatus: "verified",
 } satisfies ShareCatchData;
 
+const getImages = (renderer: TestRenderer.ReactTestRenderer) => renderer.root.findAllByType(Image);
+const getShare = (renderer: TestRenderer.ReactTestRenderer) =>
+  renderer.root.findByProps({ accessibilityLabel: "이미지로 공유하기" });
+const loadImages = async (images: ReturnType<typeof getImages>) => {
+  await act(async () => { images.forEach((image) => image.props.onLoad?.({})); });
+};
+const modal = () => <ShareCatchCardModal item={item} visible onClose={jest.fn()} source="archive" />;
+
 describe("ShareCatchCardModal", () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    mockTheme = "dawn";
   });
 
   it("공유 버튼 연속 터치에도 캡처와 시스템 공유를 한 번만 실행한다", async () => {
@@ -97,6 +98,7 @@ describe("ShareCatchCardModal", () => {
       );
     });
 
+    await loadImages(getImages(renderer!));
     const share = renderer!.root.findByProps({
       accessibilityLabel: "이미지로 공유하기",
     });
@@ -127,6 +129,7 @@ describe("ShareCatchCardModal", () => {
         <ShareCatchCardModal item={item} visible onClose={jest.fn()} source="archive" />,
       );
     });
+    await loadImages(getImages(renderer!));
     const share = renderer!.root.findByProps({ accessibilityLabel: "이미지로 공유하기" });
     await act(async () => {
       await share.props.onPress();
@@ -134,4 +137,47 @@ describe("ShareCatchCardModal", () => {
     expect(mockClaimShareBait).not.toHaveBeenCalled();
     act(() => renderer!.unmount());
   });
+
+  it("이전 테마의 완료 콜백이나 일부 이미지로는 공유하지 않는다", async () => {
+    mockCapture.mockResolvedValue("file:///tmp/share.png");
+    mockShareOpen.mockResolvedValue({ success: false });
+    let renderer!: TestRenderer.ReactTestRenderer;
+    await act(async () => { renderer = TestRenderer.create(modal()); });
+    const captureTooSoon = getShare(renderer).props.onPress;
+    expect(getShare(renderer).props.disabled).toBe(true);
+    await act(async () => { await captureTooSoon(); });
+    expect(mockCapture).not.toHaveBeenCalled();
+
+    const oldCallbacks = getImages(renderer).map((image) => image.props.onLoad);
+    mockTheme = "pirate";
+    await act(async () => renderer.update(modal()));
+    await act(async () => { oldCallbacks.forEach((load) => load?.({})); });
+    const [paper, ...otherImages] = getImages(renderer);
+    await loadImages(otherImages);
+    expect(getShare(renderer).props.disabled).toBe(true);
+    await loadImages([paper]);
+    expect(getShare(renderer).props.disabled).toBe(false);
+    await act(async () => { await getShare(renderer).props.onPress(); });
+    expect(mockCapture).toHaveBeenCalledTimes(1);
+    await act(async () => renderer.unmount());
+  });
+
+  it("이미지 오류는 공유하지 않고 다시 불러올 수 있다", async () => {
+    let renderer!: TestRenderer.ReactTestRenderer;
+    await act(async () => { renderer = TestRenderer.create(modal()); });
+    const paper = getImages(renderer)[0];
+    const staleLoad = paper.props.onLoad;
+    await act(async () => paper.props.onError?.({}));
+    expect(getShare(renderer).props.disabled).toBe(true);
+    const retry = renderer.root.findByProps({accessibilityLabel: "카드 이미지 다시 불러오기"});
+    await act(async () => retry.props.onPress());
+    await act(async () => staleLoad?.({}));
+    await loadImages(getImages(renderer).slice(1));
+    expect(getShare(renderer).props.disabled).toBe(true);
+    await loadImages(getImages(renderer).slice(0, 1));
+    expect(getShare(renderer).props.disabled).toBe(false);
+    expect(mockCapture).not.toHaveBeenCalled();
+    await act(async () => renderer.unmount());
+  });
+
 });

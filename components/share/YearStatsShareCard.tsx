@@ -1,7 +1,8 @@
 import { Image, Text, View } from "react-native";
 import QRCode from "react-native-qrcode-svg";
 
-import { CardBackdrop } from "@/components/share/CardBackdrop";
+import type { ShareCardImageEvents } from "@/components/share/useShareCardImages";
+import { CardBackdrop, CardPaper } from "@/components/share/CardBackdrop";
 import { EdgeBurn, ThemedPhoto, photoTextShadow } from "@/components/share/ThemedPhoto";
 import { SHARE_JOIN_URL } from "@/src/lib/shareCard";
 import { yearHeroFigures, type YearStats } from "@/src/lib/yearStats";
@@ -26,7 +27,6 @@ const colorsOf = (theme: CardThemeStyle) => ({
 });
 
 const BRAND_ICON = require("@/assets/images/card-app-icon-transparent.png");
-const PAPER_TEXTURE = require("@/assets/images/design/catch-card-paper-texture.png");
 
 const formatSize = (value: number) =>
   Number.isInteger(value) ? String(value) : value.toFixed(1);
@@ -188,10 +188,12 @@ export const YearStatsShareCard = ({
   stats,
   width,
   themeId,
+  imageEvents,
 }: {
   stats: YearStats;
   width: number;
   themeId?: string | null;
+  imageEvents?: ShareCardImageEvents;
 }) => {
   const scale = width / 360;
   const px = (value: number) => value * scale;
@@ -213,17 +215,7 @@ export const YearStatsShareCard = ({
         backgroundColor: COLORS.paper,
       }}
     >
-      <Image
-        source={PAPER_TEXTURE}
-        resizeMode="repeat"
-        style={{
-          position: "absolute",
-          inset: 0,
-          width: "112%",
-          height: "112%",
-          opacity: theme.textureOpacity,
-        }}
-      />
+      <CardPaper theme={theme} imageEvents={imageEvents} />
       {theme.edgeBurn ? <EdgeBurn color={theme.edgeBurn} px={px} /> : null}
       <CardBackdrop theme={theme} />
 
@@ -255,6 +247,7 @@ export const YearStatsShareCard = ({
             }}
           >
             <Image
+              {...imageEvents?.("brand")}
               source={BRAND_ICON}
               style={{ width: px(28), height: px(28) }}
             />
@@ -291,8 +284,8 @@ export const YearStatsShareCard = ({
           />
 
           {/* 바다 사진 창: 사진 위에 연도를 크게 올린다. */}
-          <View style={{ flex: 1, marginTop: px(9) }}>
-            <ThemedPhoto theme={theme} px={px} inkFish={inkFish} style={{ flex: 1 }}>
+          <View style={{ width: "100%", aspectRatio: 4 / 3, marginTop: px(9) }}>
+            <ThemedPhoto theme={theme} px={px} inkFish={inkFish} imageEvents={imageEvents} style={{ flex: 1 }}>
               <View style={{ padding: px(12) }}>
                 <Text
                   style={{

@@ -18,6 +18,7 @@ import ViewShot, { type ViewShotRef } from "react-native-view-shot";
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
 import { CardThemePicker, useSelectedCardTheme } from "@/components/share/CardThemePicker";
+import { useShareCardImages } from "@/components/share/useShareCardImages";
 import { YearStatsShareCard } from "@/components/share/YearStatsShareCard";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { getField60Illustration } from "@/src/data/field60Illustrations";
@@ -144,8 +145,11 @@ const YearStatsScreen = () => {
   const [shareVisible, setShareVisible] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
   const shotRef = useRef<ViewShotRef>(null);
+  const sharingGuard = useRef(false);
   const { themeId: cardThemeId, select: selectCardTheme } = useSelectedCardTheme();
   const { claimShareBait } = useBaitWallet();
+  const images = useShareCardImages(JSON.stringify([shareVisible, cardThemeId]), ["paper", "brand", "photo"]);
+  const shareDisabled = isSharing || !images.ready;
 
   const isLoading = catchesLoading || tripsLoading;
 
@@ -169,7 +173,8 @@ const YearStatsScreen = () => {
   const isEmpty = stats.catchCount === 0 && stats.tripCount === 0;
 
   const share = async () => {
-    if (isSharing) return;
+    if (sharingGuard.current || !images.ready) return;
+    sharingGuard.current = true;
     setIsSharing(true);
     try {
       const uri = await shotRef.current?.capture?.();
@@ -204,6 +209,7 @@ const YearStatsScreen = () => {
             : "잠시 후 다시 시도해 주세요.",
       });
     } finally {
+      sharingGuard.current = false;
       setIsSharing(false);
     }
   };
@@ -808,7 +814,7 @@ const YearStatsScreen = () => {
               ref={shotRef}
               options={{ format: "png", quality: 1, result: "tmpfile" }}
             >
-              <YearStatsShareCard stats={stats} width={cardWidth} themeId={cardThemeId} />
+              <YearStatsShareCard key={images.revision} stats={stats} width={cardWidth} themeId={cardThemeId} imageEvents={images.imageEvents} />
             </ViewShot>
             <Text
               className="mt-4 text-center text-[12px] leading-5"
@@ -825,14 +831,22 @@ const YearStatsScreen = () => {
               paddingBottom: insets.bottom + 12,
             }}
           >
+            {images.failed ? (
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="카드 이미지 다시 불러오기" onPress={images.retry}>
+                <Text style={{ color: FIELD_COLORS.teal, textAlign: "center", marginBottom: 8 }}>
+                  카드 이미지를 불러오지 못했어요. 다시 불러오기
+                </Text>
+              </TouchableOpacity>
+            ) : null}
             <TouchableOpacity
               accessibilityRole="button"
-              disabled={isSharing}
+              accessibilityState={{ disabled: shareDisabled, busy: isSharing || (!images.ready && !images.failed) }}
+              disabled={shareDisabled}
               onPress={() => void share()}
               className="flex-row items-center justify-center py-4"
               style={{
                 backgroundColor: FIELD_COLORS.teal,
-                opacity: isSharing ? 0.6 : 1,
+                opacity: shareDisabled ? 0.6 : 1,
               }}
             >
               {isSharing ? (
@@ -844,7 +858,7 @@ const YearStatsScreen = () => {
                 className="ml-2.5 text-[17px] text-white"
                 style={{ fontFamily: bodyExtraBoldFont }}
               >
-                이미지로 공유하기
+                {!images.ready && !images.failed ? "카드 이미지 불러오는 중…" : "이미지로 공유하기"}
               </Text>
             </TouchableOpacity>
           </View>

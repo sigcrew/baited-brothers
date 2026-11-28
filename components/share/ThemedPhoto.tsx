@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { Image, Text, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
+import { Image, View, type ImageSourcePropType, type StyleProp, type ViewStyle } from "react-native";
 
-import { TreasureMapArt } from "@/components/share/TreasureMapArt";
-import { DECORATION_DOTS, TREASURE_MARK, TREASURE_ROUTE, type CardThemeStyle } from "@/src/theme/cardThemes";
-import { monoFont } from "@/src/theme/fieldJournal";
+import type { ShareCardImageEvents } from "@/components/share/useShareCardImages";
+import { DECORATION_DOTS, type CardThemeStyle } from "@/src/theme/cardThemes";
 
 /**
  * 테마의 사진 칸. 사진·덮개·별/눈 장식을 깔고 그 위에 children을 올린다.
@@ -13,6 +12,7 @@ export const ThemedPhoto = ({
   theme,
   px,
   inkFish,
+  imageEvents,
   style,
   children,
 }: {
@@ -20,6 +20,7 @@ export const ThemedPhoto = ({
   px: (value: number) => number;
   /** 어탁 테마에서 찍을 어종 그림 */
   inkFish?: ImageSourcePropType | null;
+  imageEvents?: ShareCardImageEvents;
   style?: StyleProp<ViewStyle>;
   children?: ReactNode;
 }) => {
@@ -38,17 +39,17 @@ export const ThemedPhoto = ({
     >
       {theme.photo ? (
         <Image
+          {...imageEvents?.("photo")}
           source={theme.photo}
           resizeMode="cover"
-          style={{ position: "absolute", left: 0, right: 0, width: "100%", height: "140%", ...photoPosition }}
+          style={theme.photoAlign === "frame"
+            ? { position: "absolute", top: 0, left: 0, width: "100%", height: "100%" }
+            : { position: "absolute", left: 0, right: 0, width: "100%", height: "140%", ...photoPosition }}
         />
-      ) : theme.art === "treasureMap" ? (
-        <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}>
-          <TreasureMapArt ink={theme.ink} red={theme.accent} paper={theme.photoBackdrop} />
-        </View>
       ) : inkFish ? (
         // 연도·제목이 왼쪽 위에 앉으니 어탁은 오른쪽 아래에 찍는다(최대어 도장 자리는 비워 둔다).
         <Image
+          {...imageEvents?.("photo")}
           source={inkFish}
           resizeMode="contain"
           style={{
@@ -64,54 +65,6 @@ export const ThemedPhoto = ({
         />
       ) : null}
       <View style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: theme.photoOverlay }} />
-      {theme.decoration === "treasure" ? (
-        <>
-          {TREASURE_ROUTE.map((dot, index) => (
-            <View
-              key={index}
-              style={{
-                position: "absolute",
-                left: `${dot.x * 100}%`,
-                top: `${dot.y * 100}%`,
-                width: px(5),
-                height: px(2),
-                backgroundColor: theme.accent,
-                opacity: 0.9,
-                transform: [{ rotate: `${-28 + index * 4}deg` }],
-              }}
-            />
-          ))}
-          {/* 보물 자리 X와 나침반 방위 */}
-          <Text
-            style={{
-              position: "absolute",
-              left: `${TREASURE_MARK.x * 100}%`,
-              top: `${TREASURE_MARK.y * 100}%`,
-              marginLeft: -px(11),
-              marginTop: -px(16),
-              color: theme.accent,
-              fontFamily: monoFont,
-              fontSize: px(30),
-              lineHeight: px(34),
-              fontWeight: "700",
-              textShadowColor: "rgba(243,226,184,0.7)",
-              textShadowRadius: px(4),
-            }}
-          >
-            X
-          </Text>
-          {/* 나침반: 동그라미, 십자선, 북쪽 바늘(붉은 마름모), 위에 N */}
-          <View style={{ position: "absolute", right: px(12), top: px(16), width: px(34), height: px(34), alignItems: "center", justifyContent: "center", opacity: 0.9 }}>
-            <View style={{ position: "absolute", width: px(34), height: px(34), borderRadius: px(17), borderWidth: px(1), borderColor: theme.photoText }} />
-            <View style={{ position: "absolute", width: px(24), height: px(24), borderRadius: px(12), borderWidth: px(0.5), borderColor: theme.photoText, opacity: 0.6 }} />
-            <View style={{ position: "absolute", width: px(1), height: px(40), backgroundColor: theme.photoText, opacity: 0.55 }} />
-            <View style={{ position: "absolute", width: px(40), height: px(1), backgroundColor: theme.photoText, opacity: 0.55 }} />
-            <View style={{ position: "absolute", top: px(6), width: px(7), height: px(7), backgroundColor: theme.accent, transform: [{ scaleY: 1.7 }, { rotate: "45deg" }] }} />
-            <View style={{ position: "absolute", width: px(4), height: px(4), borderRadius: px(2), backgroundColor: theme.photoText }} />
-            <Text style={{ position: "absolute", top: -px(13), color: theme.photoText, fontFamily: monoFont, fontSize: px(8), lineHeight: px(10) }}>N</Text>
-          </View>
-        </>
-      ) : null}
       {theme.decoration === "stars" || theme.decoration === "snow"
         ? DECORATION_DOTS.map((dot, index) => (
             <View

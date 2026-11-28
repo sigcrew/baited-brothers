@@ -18,6 +18,7 @@ import {
   type ShareCardVariant,
 } from "@/components/share/ShareCatchCard";
 import { CardThemePicker, useSelectedCardTheme } from "@/components/share/CardThemePicker";
+import { useShareCardImages } from "@/components/share/useShareCardImages";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { useBaitWallet } from "@/src/hooks/useBaitWallet";
 import { trackAnalyticsEvent } from "@/src/lib/analytics";
@@ -58,6 +59,11 @@ export const ShareCatchCardModal = ({
   const sharingGuard = useRef(false);
   const [showRegion, setShowRegion] = useState(initialShowRegion);
   const [isSharing, setIsSharing] = useState(false);
+  const images = useShareCardImages(
+    JSON.stringify([visible, cardThemeId, item?.id, item?.imageSource, item?.verificationStatus, item?.speciesCorrected]),
+    ["paper", "brand", "photo", "stamp"],
+  );
+  const shareDisabled = isSharing || !images.ready;
   const cardWidth = Math.min(windowWidth - 32, 380);
 
   useEffect(() => {
@@ -84,7 +90,7 @@ export const ShareCatchCardModal = ({
   };
 
   const shareCard = async () => {
-    if (sharingGuard.current) return;
+    if (sharingGuard.current || !images.ready) return;
     sharingGuard.current = true;
     setIsSharing(true);
     try {
@@ -263,6 +269,8 @@ export const ShareCatchCardModal = ({
             style={{ width: cardWidth }}
           >
             <ShareCatchCard
+              key={images.revision}
+              imageEvents={images.imageEvents}
               item={item}
               width={cardWidth}
               showRegion={showRegion}
@@ -296,19 +304,26 @@ export const ShareCatchCardModal = ({
             backgroundColor: FIELD_COLORS.foam,
           }}
         >
+          {images.failed ? (
+            <TouchableOpacity accessibilityRole="button" accessibilityLabel="카드 이미지 다시 불러오기" onPress={images.retry}>
+              <Text style={{ color: FIELD_COLORS.teal, textAlign: "center", marginBottom: 8 }}>
+                카드 이미지를 불러오지 못했어요. 다시 불러오기
+              </Text>
+            </TouchableOpacity>
+          ) : null}
           <TouchableOpacity
             onPress={shareCard}
-            disabled={isSharing}
+            disabled={shareDisabled}
             accessibilityRole="button"
             accessibilityLabel="이미지로 공유하기"
-            accessibilityState={{ disabled: isSharing, busy: isSharing }}
+            accessibilityState={{ disabled: shareDisabled, busy: isSharing || (!images.ready && !images.failed) }}
             style={{
               minHeight: 52,
               flexDirection: "row",
               alignItems: "center",
               justifyContent: "center",
               backgroundColor: FIELD_COLORS.teal,
-              opacity: isSharing ? 0.7 : 1,
+              opacity: shareDisabled ? 0.7 : 1,
             }}
           >
             {isSharing ? (
@@ -324,7 +339,7 @@ export const ShareCatchCardModal = ({
                 fontSize: 17,
               }}
             >
-              카드와 앱 링크 공유하기
+              {!images.ready && !images.failed ? "카드 이미지 불러오는 중…" : "카드와 앱 링크 공유하기"}
             </Text>
           </TouchableOpacity>
         </View>
