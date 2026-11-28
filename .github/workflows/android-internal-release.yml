@@ -86,7 +86,11 @@ jobs:
       - name: Set up Gradle build cache
         uses: gradle/actions/setup-gradle@v6
 
+      # 러너에 SDK와 platform-tools가 이미 있다. 이 액션은 라이선스 동의만 맡긴다.
+      # 기본값은 없어진 패키지 'tools'를 설치하려다 실패한다(2026-09 이후 매번).
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ""
 
       - uses: ruby/setup-ruby@v1
         with:
