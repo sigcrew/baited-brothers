@@ -8,7 +8,6 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   RefreshControl,
-  Platform,
   useWindowDimensions,
 } from "react-native";
 import FontAwesome from "@expo/vector-icons/FontAwesome";
@@ -20,7 +19,7 @@ import {
 } from "@/src/hooks/useFishingTrips";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import { useFishes } from "@/src/hooks/useFishes";
-import { HERO_FALLBACK_TITLE, HERO_GUEST_SUBTITLE, HERO_SUBTITLE, pickSeasonalSpecies } from "@/src/lib/homeHero";
+import { HERO_FALLBACK_TITLE, HERO_GUEST_SUBTITLE, pickSeasonalSpecies } from "@/src/lib/homeHero";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
 import { stampShortDateTime } from "@/src/lib/stampDate";
 import { useImageContrast } from "@/src/hooks/useImageContrast";
@@ -45,25 +44,14 @@ import {
   FIELD_COLORS,
   bodyExtraBoldFont,
   bodySemiBoldFont,
-  dateNumberFont,
   displayFont,
   monoFont,
-  bodyFont,
 } from "@/src/theme/fieldJournal";
 
 const DEFAULT_HERO_IMAGE = require("@/assets/images/design/first-trip-cover-v1.png");
 /** 히어로 타이포 기준 폭 (큰 기기에서 현재 룩이 맞는 너비) */
 const HERO_TYPE_BASE_WIDTH = 430;
 const HERO_HORIZONTAL_PADDING = 56; // px-7 * 2
-// 히어로 아래 "현장에서 기록하기" 묶음 높이(py-4 + 버튼 py-5 + 아이콘).
-const RECORD_ACTION_BLOCK_HEIGHT = 100;
-
-// D-day 카운트다운의 "+"/"-" 막대. 오프셋은 iPhone 16 Pro 스크린샷에서 "D" 글리프
-// 중앙과 막대 중앙의 차이를 재서 정했다.
-const COUNTDOWN_SIGN_SIZE = 14;
-const COUNTDOWN_SIGN_STROKE = 4;
-// iOS는 Anton 글자를 줄 상자 중앙보다 약 4pt 위에 그리고, Android는 중앙에 그린다(Galaxy S22에서 측정).
-const COUNTDOWN_SIGN_OFFSET_Y = Platform.OS === "ios" ? -4 : 0;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -84,11 +72,12 @@ const HomeScreen = () => {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { width: windowWidth, height: windowHeight } = useWindowDimensions();
-  // 첫 화면 안에 "현장에서 기록하기"(약 100pt)가 탭 바 위로 보이도록 히어로 높이를 맞춘다.
+  // 히어로는 첫 화면의 절반 남짓만 쓰고, 그 아래에 할 일이 바로 보이게 한다.
+  // "현장에서 기록하기"는 히어로 안 아래쪽에 있어 늘 첫 화면에 보인다.
   const heroHeight = clamp(
-    windowHeight - insets.top - (TAB_BAR_HEIGHT + insets.bottom) - RECORD_ACTION_BLOCK_HEIGHT,
-    460,
-    650,
+    (windowHeight - insets.top - (TAB_BAR_HEIGHT + insets.bottom)) * 0.62,
+    400,
+    520,
   );
   const heroTypeScale = clamp(
     (windowWidth - HERO_HORIZONTAL_PADDING) / (HERO_TYPE_BASE_WIDTH - HERO_HORIZONTAL_PADDING),
@@ -197,14 +186,9 @@ const HomeScreen = () => {
     ? new Intl.DateTimeFormat("ko-KR", { weekday: "long" }).format(nextDate)
     : "";
   const countdownLabel = nextTripCountdown ? formatCountdown(nextTripCountdown) : "";
-  // "D", 부호, 숫자를 따로 그린다. 오늘은 숫자 대신 DAY.
-  const countdownSign = nextTripCountdown?.kind === "overdue" ? "+" : "-";
-  const countdownValue =
-    nextTripCountdown?.kind === "upcoming"
-      ? String(nextTripCountdown.daysAway)
-      : nextTripCountdown?.kind === "overdue"
-        ? String(nextTripCountdown.daysOverdue)
-        : "DAY";
+  const overdueDays = nextTripCountdown?.kind === "overdue" ? nextTripCountdown.daysOverdue : 0;
+  const todoCount = pendingCatches.length + (nextTrip && nextTripOverdue ? 1 : 0);
+  const heroLinkStyle = { color: heroTextColor, fontFamily: bodyExtraBoldFont, textDecorationLine: "underline" as const };
   const handleRecord = () => isLoggedIn ? router.push("/record") : router.push("/(auth)/login");
   const handleAddTrip = () => isLoggedIn ? setAddVisible(true) : router.push("/(auth)/login");
   const discardPendingCatch = async (pending: PendingCatchJob) => {
@@ -310,8 +294,16 @@ const HomeScreen = () => {
                   다음 출조는 {heroTrip.spot_name}입니다.
                 </Text>
                 <Text className="mt-4 text-[15px]" style={{ color: heroTextColor, fontFamily: bodySemiBoldFont }}>
-                  {nextDate?.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 출조 예정
+                  {nextDate?.toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })} 출조 예정 · {countdownLabel}
                 </Text>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`${heroTrip.spot_name} 출조 상세 보기`}
+                  onPress={() => router.push({ pathname: "/trips/[id]", params: { id: heroTrip.id } })}
+                  className="mt-3 self-start py-1"
+                >
+                  <Text className="text-[15px]" style={heroLinkStyle}>출조 상세 보기 →</Text>
+                </TouchableOpacity>
               </>
             ) : (
               <View>
@@ -362,28 +354,38 @@ const HomeScreen = () => {
                     {HERO_FALLBACK_TITLE}
                   </Text>
                 )}
-                <Text className="mt-4 text-[15px]" style={{ color: heroTextColor, fontFamily: bodySemiBoldFont }}>
-                  {isLoggedIn ? HERO_SUBTITLE : HERO_GUEST_SUBTITLE}
-                </Text>
-                {/* 문구가 말하는 지도·물때로 바로 보낸다. 출조 추가는 아래 "다가오는 출조"에 있다.
-                    게스트는 지도에서 수온·물때를 볼 수 없으므로 "둘러보기"라고만 약속한다. */}
-                <TouchableOpacity
-                  accessibilityRole="button"
-                  accessibilityLabel={isLoggedIn ? "지도에서 물때 보기" : "지도 둘러보기"}
-                  accessibilityHint="지도 탭을 엽니다"
-                  onPress={() => router.push("/(tabs)/map")}
-                  className="mt-6 w-full max-w-[280px] flex-row items-center px-5 py-4"
-                  style={{ backgroundColor: FIELD_COLORS.paper }}
-                >
-                  <FontAwesome name="map-o" size={19} color={FIELD_COLORS.teal} />
-                  <Text
-                    className="ml-3 flex-1 text-[17px]"
-                    style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}
-                  >
-                    {isLoggedIn ? "지도에서 물때 보기" : "지도 둘러보기"}
+                {isLoggedIn ? null : (
+                  <Text className="mt-4 text-[15px]" style={{ color: heroTextColor, fontFamily: bodySemiBoldFont }}>
+                    {HERO_GUEST_SUBTITLE}
                   </Text>
-                  <FontAwesome name="long-arrow-right" size={22} color={FIELD_COLORS.teal} />
-                </TouchableOpacity>
+                )}
+                {/* 주 행동은 아래 "현장에서 기록하기" 하나. 지도·출조 추가는 글자 링크로 약하게 둔다.
+                    게스트는 지도에서 수온·물때를 볼 수 없으므로 "둘러보기"라고만 약속한다. */}
+                <View className="mt-4 flex-row flex-wrap items-center">
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel={isLoggedIn ? "지도에서 물때 보기" : "지도 둘러보기"}
+                    accessibilityHint="지도 탭을 엽니다"
+                    onPress={() => router.push("/(tabs)/map")}
+                    className="mr-5 py-1"
+                  >
+                    <Text className="text-[15px]" style={heroLinkStyle}>
+                      {isLoggedIn ? "지도에서 물때 보기 →" : "지도 둘러보기 →"}
+                    </Text>
+                  </TouchableOpacity>
+                  {/* 이 자리는 다가오는 출조가 없을 때만 그려진다. 지난 출조가 정리 전이어도 새 계획은 세울 수 있다. */}
+                  {isLoggedIn ? (
+                    <TouchableOpacity
+                      accessibilityRole="button"
+                      accessibilityLabel={hasTripHistory ? "새 출조 추가" : "첫 출조 추가"}
+                      accessibilityHint="낚시터와 출조 날짜를 입력하는 화면을 엽니다"
+                      onPress={handleAddTrip}
+                      className="py-1"
+                    >
+                      <Text className="text-[15px]" style={heroLinkStyle}>출조 계획하기 +</Text>
+                    </TouchableOpacity>
+                  ) : null}
+                </View>
               </View>
             )}
           </View>
@@ -392,7 +394,8 @@ const HomeScreen = () => {
               accessibilityLabel="출조 커버 사진 변경"
               onPress={handleChangeCover}
               disabled={isSaving}
-              className="absolute bottom-4 right-4 flex-row items-center bg-black/55 px-3 py-2"
+              className="absolute right-4 flex-row items-center bg-black/55 px-3 py-2"
+              style={{ bottom: 96 }}
             >
               {isSaving ? (
                 <ActivityIndicator size="small" color="#fff" />
@@ -402,74 +405,54 @@ const HomeScreen = () => {
               <Text className="ml-2 text-xs font-semibold text-white">커버 변경</Text>
             </TouchableOpacity>
           ) : null}
-        </ImageBackground>
-        <View className="bg-white px-4 py-4">
-          <TouchableOpacity
-            onPress={handleRecord}
-            className="flex-row items-center px-5 py-5"
-            style={{ backgroundColor: FIELD_COLORS.teal }}
-          >
-            <FontAwesome name="camera" size={26} color="white" />
-            <Text className="ml-4 flex-1 text-xl text-white" style={{ fontFamily: bodyExtraBoldFont }}>현장에서 기록하기</Text>
-            <FontAwesome name="long-arrow-right" size={28} color="white" />
-          </TouchableOpacity>
-          {yearReview && isLoggedIn ? (
+          {/* 홈의 주 행동은 이것 하나. 히어로 아래쪽에 붙여 첫 화면에 늘 보이게 한다. */}
+          <View className="absolute bottom-0 left-0 right-0 px-4 pb-4">
             <TouchableOpacity
               accessibilityRole="button"
-              accessibilityLabel={`${yearReview.year}년 나의 낚시 돌아보기`}
-              activeOpacity={0.88}
-              onPress={() => router.push({ pathname: "/year-stats", params: { year: String(yearReview.year) } })}
-              className="mt-3 flex-row items-center border-2 bg-white px-4 py-3.5"
-              style={{ borderColor: FIELD_COLORS.ink }}
+              onPress={handleRecord}
+              className="flex-row items-center px-5 py-5"
+              style={{ backgroundColor: FIELD_COLORS.teal }}
             >
-              <View className="flex-1">
-                <Text className="text-[9px] tracking-[1.6px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
-                  ANNUAL FIELD LOG
-                </Text>
-                <Text className="mt-0.5 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
-                  {yearReview.year} 나의 낚시 돌아보기
-                </Text>
-              </View>
-              <FontAwesome name="long-arrow-right" size={20} color={FIELD_COLORS.ink} />
+              <FontAwesome name="camera" size={26} color="white" />
+              <Text className="ml-4 flex-1 text-xl text-white" style={{ fontFamily: bodyExtraBoldFont }}>현장에서 기록하기</Text>
+              <FontAwesome name="long-arrow-right" size={28} color="white" />
             </TouchableOpacity>
-          ) : null}
-          {regulationSummary.closedNow.length > 0 || regulationSummary.nextUp ? (
-            <View className="mt-3">
-              <ClosedSeasonBanner
-                closedNow={regulationSummary.closedNow}
-                nextUp={regulationSummary.nextUp}
-                onPress={() => router.push("/regulations")}
-              />
-            </View>
-          ) : null}
-        </View>
-        {pendingCatches.length > 0 ? (
-          <View className="mt-3 bg-white px-4 py-5">
-            <View className="flex-row items-end justify-between border-b pb-3" style={{ borderColor: FIELD_COLORS.rule }}>
-              <View>
-                <Text className="text-lg" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
-                  미완료 현장 기록
+          </View>
+        </ImageBackground>
+
+        {/* 할 일: 이어서 저장할 현장 기록과 정리할 지난 출조를 한 목록에 모은다. 없으면 숨긴다. */}
+        {todoCount > 0 ? (
+          <View className="bg-white px-4 pb-2 pt-5">
+            {/* "최근 조과" 머리줄과 같은 모양: 제목 + 작은 영문 라벨, 오른쪽에 전체 보기 */}
+            <View className="flex-row items-center justify-between">
+              <View className="flex-row items-baseline">
+                <Text className="text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                  할 일
                 </Text>
-                <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
-                  사진은 이 기기에 안전하게 보관되어 있습니다.
+                <Text
+                  accessibilityLabel={`${todoCount}건`}
+                  className="ml-2 text-[10px] tracking-[1px]"
+                  style={{ color: FIELD_COLORS.orange, fontFamily: monoFont }}
+                >
+                  {String(todoCount).padStart(2, "0")} PENDING
                 </Text>
               </View>
-              <Text className="text-[11px] tracking-[1px]" style={{ color: FIELD_COLORS.orange, fontFamily: monoFont }}>
-                {String(pendingCatches.length).padStart(2, "0")} PENDING
-              </Text>
+              <TouchableOpacity accessibilityRole="button" accessibilityLabel="출조 일지 전체 보기" onPress={() => router.push("/(tabs)/journal")}>
+                <Text className="text-[11px] tracking-[1px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>ALL LOGS →</Text>
+              </TouchableOpacity>
             </View>
             {pendingCatches.slice(0, 3).map((pending) => (
               <View
                 key={pending.localId}
-                className="flex-row items-center border-b py-4"
+                className="flex-row items-center border-b py-3.5"
                 style={{ borderColor: FIELD_COLORS.rule }}
               >
                 <View className="min-w-0 flex-1 pr-3">
-                  <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
-                    {pending.tripName ?? "출조 미연결 기록"}
+                  <Text numberOfLines={1} style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                    미완료 현장 기록{pending.tripName ? ` · ${pending.tripName}` : ""}
                   </Text>
                   <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
-                    {pendingCatchStatusLabel(pending)}
+                    {pendingCatchStatusLabel(pending)} · 사진은 이 기기에 보관 중
                   </Text>
                 </View>
                 <TouchableOpacity
@@ -484,7 +467,7 @@ const HomeScreen = () => {
                   className="px-3 py-2"
                   style={{ backgroundColor: FIELD_COLORS.teal }}
                 >
-                  <Text className="text-sm text-white" style={{ fontFamily: bodyExtraBoldFont }}>
+                  <Text className="text-[13px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>
                     이어가기
                   </Text>
                 </TouchableOpacity>
@@ -492,151 +475,81 @@ const HomeScreen = () => {
                   accessibilityRole="button"
                   accessibilityLabel="미완료 조과 기록 삭제"
                   onPress={() => void discardPendingCatch(pending)}
-                  className="ml-2 px-2 py-2"
+                  className="ml-1 px-2 py-2"
                 >
                   <FontAwesome name="trash-o" size={18} color={FIELD_COLORS.muted} />
                 </TouchableOpacity>
               </View>
             ))}
+            {nextTrip && nextTripOverdue ? (
+              <View className="flex-row items-center border-b py-3.5" style={{ borderColor: FIELD_COLORS.rule }}>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`${nextTrip.spot_name} 출조 상세 보기`}
+                  accessibilityHint="못 갔다면 상세에서 취소로 표시할 수 있습니다"
+                  activeOpacity={0.72}
+                  onPress={() => router.push({ pathname: "/trips/[id]", params: { id: nextTrip.id } })}
+                  className="min-w-0 flex-1 pr-3"
+                >
+                  <Text numberOfLines={1} style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                    {nextTrip.spot_name} 출조 정리
+                  </Text>
+                  <Text numberOfLines={1} className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
+                    {stampShortDateTime(nextTrip.scheduled_at)} ·{" "}
+                    <Text style={{ color: FIELD_COLORS.orange }}>{overdueDays}일 지남</Text>
+                    {overdueTripCount > 1 ? ` · 지난 예정 ${overdueTripCount}건` : ""}
+                  </Text>
+                </TouchableOpacity>
+                <TouchableOpacity
+                  accessibilityRole="button"
+                  accessibilityLabel={`${nextTrip.spot_name} 출조 완료로 표시`}
+                  onPress={() => void handleMarkNextTripDone()}
+                  disabled={isSaving}
+                  className="px-3 py-2"
+                  style={{ backgroundColor: FIELD_COLORS.teal }}
+                >
+                  <Text className="text-[13px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>완료로 표시</Text>
+                </TouchableOpacity>
+              </View>
+            ) : null}
           </View>
         ) : null}
-        <View className="mt-3 bg-white px-4 py-6">
-          <View className="flex-row items-center justify-between">
-            <Text className="text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>{nextTripOverdue ? "정리할 출조" : "다가오는 출조"}</Text>
-            {nextTrip ? (
-              <TouchableOpacity accessibilityRole="button" accessibilityLabel="출조 일지 전체 보기" onPress={() => router.push("/(tabs)/journal")}>
-                <Text className="text-[11px] tracking-[1px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>ALL LOGS →</Text>
+
+        {/* 알림: 금어기·연말 돌아보기를 한 줄씩. 큰 카드 대신 목록으로 둬서 할 일보다 약하게 보인다. */}
+        {regulationSummary.closedNow.length > 0 || regulationSummary.nextUp || (yearReview && isLoggedIn) ? (
+          <View className="mt-3 bg-white px-4">
+            <ClosedSeasonBanner
+              closedNow={regulationSummary.closedNow}
+              nextUp={regulationSummary.nextUp}
+              onPress={() => router.push("/regulations")}
+            />
+            {yearReview && isLoggedIn ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel={`${yearReview.year}년 나의 낚시 돌아보기`}
+                activeOpacity={0.72}
+                onPress={() => router.push({ pathname: "/year-stats", params: { year: String(yearReview.year) } })}
+                className="flex-row items-center py-3.5"
+                // 위에 금어기 줄이 있을 때만 구분선을 긋는다.
+                style={{
+                  borderTopWidth: regulationSummary.closedNow.length > 0 || regulationSummary.nextUp ? 1 : 0,
+                  borderColor: FIELD_COLORS.rule,
+                }}
+              >
+                <FontAwesome name="book" size={15} color={FIELD_COLORS.teal} style={{ width: 20 }} />
+                <View className="ml-2 min-w-0 flex-1">
+                  <Text className="text-[9px] tracking-[1.6px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
+                    ANNUAL FIELD LOG
+                  </Text>
+                  <Text className="mt-0.5 text-[15px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                    {yearReview.year} 나의 낚시 돌아보기
+                  </Text>
+                </View>
+                <FontAwesome name="angle-right" size={18} color={FIELD_COLORS.muted} />
               </TouchableOpacity>
             ) : null}
           </View>
-          {isLoading ? (
-            <View className="mt-3 h-24 items-center justify-center border-y" style={{ borderColor: FIELD_COLORS.rule }}>
-              <ActivityIndicator color={FIELD_COLORS.teal} />
-            </View>
-          ) : nextTrip ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={`${nextTrip.spot_name} 출조 상세 보기`}
-              accessibilityHint="선택한 출조의 일정과 현장 기록을 엽니다"
-              activeOpacity={0.72}
-              onPress={() =>
-                router.push({
-                  pathname: "/trips/[id]",
-                  params: { id: nextTrip.id },
-                })
-              }
-              className="mt-3 flex-row items-center border-y py-4"
-              style={{ borderColor: FIELD_COLORS.rule }}
-            >
-              <FontAwesome name="map-signs" size={25} color={FIELD_COLORS.teal} />
-              <View className="ml-4 flex-1">
-                <Text
-                  className="text-lg"
-                  style={{
-                    color: FIELD_COLORS.ink,
-                    fontFamily: bodyExtraBoldFont,
-                  }}
-                >
-                  {nextTrip.spot_name}
-                </Text>
-                <Text
-                  className="mt-1 text-[11px] tracking-[1px]"
-                  style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}
-                >
-                  {stampShortDateTime(nextTrip.scheduled_at)}
-                </Text>
-              </View>
-              <View
-                className="flex-row items-center"
-                accessible
-                accessibilityLabel={nextTripOverdue ? `예정일 ${countdownValue}일 지남` : countdownLabel}
-              >
-                <Text
-                  style={{
-                    color: FIELD_COLORS.orange,
-                    fontFamily: dateNumberFont,
-                    fontSize: 48,
-                    lineHeight: 62,
-                    overflow: "visible",
-                    paddingTop: 2,
-                  }}
-                >
-                  D
-                </Text>
-                {/* "+"와 "-"를 같은 굵기의 막대로 그리고 "D" 글자의 세로 중앙에 맞춘다.
-                    Anton 글자는 줄 상자 중앙보다 약 4pt 위에 그려지므로 그만큼 올린다. */}
-                <View
-                  style={{
-                    width: COUNTDOWN_SIGN_SIZE,
-                    height: COUNTDOWN_SIGN_SIZE,
-                    marginHorizontal: 5,
-                    alignItems: "center",
-                    justifyContent: "center",
-                    transform: [{ translateY: COUNTDOWN_SIGN_OFFSET_Y }],
-                  }}
-                >
-                  <View style={{ width: COUNTDOWN_SIGN_SIZE, height: COUNTDOWN_SIGN_STROKE, backgroundColor: FIELD_COLORS.orange }} />
-                  {countdownSign === "+" ? (
-                    <View
-                      style={{
-                        position: "absolute",
-                        width: COUNTDOWN_SIGN_STROKE,
-                        height: COUNTDOWN_SIGN_SIZE,
-                        backgroundColor: FIELD_COLORS.orange,
-                      }}
-                    />
-                  ) : null}
-                </View>
-                <Text
-                  style={{
-                    color: FIELD_COLORS.orange,
-                    fontFamily: dateNumberFont,
-                    fontSize: countdownValue === "DAY" ? 30 : 48,
-                    lineHeight: 62,
-                    overflow: "visible",
-                    paddingTop: 2,
-                  }}
-                >
-                  {countdownValue}
-                </Text>
-              </View>
-            </TouchableOpacity>
-          ) : null}
-          {nextTrip && nextTripOverdue ? (
-            <View className="flex-row items-center justify-between border-b py-3" style={{ borderColor: FIELD_COLORS.rule }}>
-              <Text className="flex-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
-                {overdueTripCount > 1 ? `지난 예정 출조가 ${overdueTripCount}건 있습니다. ` : ""}다녀왔다면 완료로, 못 갔다면 상세에서 취소로 표시해 주세요.
-              </Text>
-              <TouchableOpacity
-                accessibilityRole="button"
-                accessibilityLabel={`${nextTrip.spot_name} 출조 완료로 표시`}
-                onPress={() => void handleMarkNextTripDone()}
-                disabled={isSaving}
-                className="ml-3 px-3 py-2"
-                style={{ backgroundColor: FIELD_COLORS.teal }}
-              >
-                <Text className="text-[13px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>완료로 표시</Text>
-              </TouchableOpacity>
-            </View>
-          ) : null}
-          {!isLoading && !nextTrip ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              accessibilityLabel={hasTripHistory ? "새 출조 추가" : "첫 출조 추가"}
-              accessibilityHint="낚시터와 출조 날짜를 입력하는 화면을 엽니다"
-              onPress={handleAddTrip}
-              // 주 행동인 "현장에서 기록하기"보다 약하게 보이도록 테두리 버튼으로 둔다.
-              className="mt-3 flex-row items-center border-2 px-5 py-4"
-              style={{ borderColor: FIELD_COLORS.teal, backgroundColor: FIELD_COLORS.paper }}
-            >
-              <FontAwesome name="calendar-plus-o" size={21} color={FIELD_COLORS.teal} />
-              <Text className="ml-4 flex-1 text-[17px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
-                {hasTripHistory ? "새 출조 추가하기" : "첫 출조 추가하기"}
-              </Text>
-              <FontAwesome name="long-arrow-right" size={22} color={FIELD_COLORS.teal} />
-            </TouchableOpacity>
-          ) : null}
-        </View>
+        ) : null}
 
         <View className="mt-3 bg-white px-4 py-6">
           <View className="flex-row items-center justify-between">
