@@ -1,0 +1,55 @@
+# Play internal 트랙에 이미 올라간 빌드를 production 으로 올린다. 다시 빌드하지 않는다.
+# 수동 실행만 한다(Actions → Android production release → Run workflow).
+#
+# 변경 사항: android/fastlane/metadata/android/<언어>/changelogs/<versionCode>.txt
+# Google Play 인증은 android-internal-release.yml 과 같은 OIDC 서비스 계정을 쓴다.
+name: Android production release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: "올릴 internal 빌드의 versionCode (예: 10072)"
+        required: true
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: android-production-release
+  cancel-in-progress: false
+
+jobs:
+  promote:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check changelog exists
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -s "android/fastlane/metadata/android/ko-KR/changelogs/${{ inputs.version_code }}.txt"
+
+      - name: Authenticate to Google Play with OIDC
+        id: google-auth
+        uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/437034612769/locations/global/workloadIdentityPools/github-actions/providers/github-baited-main
+          service_account: sigcrew-play-submit@sigcrew-play.iam.gserviceaccount.com
+          create_credentials_file: true
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+          working-directory: android
+
+      - name: Promote internal build to production
+        env:
+          GOOGLE_PLAY_JSON_KEY_PATH: ${{ steps.google-auth.outputs.credentials_file_path }}
+          PLAY_VERSION_CODE: ${{ inputs.version_code }}
+        working-directory: android
+        run: bundle exec fastlane promote_production

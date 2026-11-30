@@ -28,4 +28,25 @@ platform :android do
       ack_bundle_installation_warning: true
     )
   end
+
+  desc "internal 트랙에 이미 올라간 빌드를 production 으로 올린다(다시 빌드하지 않음)"
+  lane :promote_production do
+    json_key = ENV.fetch("GOOGLE_PLAY_JSON_KEY_PATH")
+    version_code = Integer(ENV.fetch("PLAY_VERSION_CODE"))
+
+    upload_to_play_store(
+      track: "internal",
+      track_promote_to: "production",
+      version_code: version_code,
+      release_status: "completed",
+      json_key: json_key,
+      skip_upload_aab: true,
+      skip_upload_apk: true,
+      skip_upload_metadata: true,
+      # 변경 사항은 metadata/android/<언어>/changelogs/<versionCode>.txt 에서 올린다.
+      skip_upload_changelogs: false,
+      skip_upload_images: true,
+      skip_upload_screenshots: true
+    )
+  end
 end
