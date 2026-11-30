@@ -49,4 +49,13 @@ platform :android do
       skip_upload_screenshots: true
     )
   end
+
+  desc "internal·production 트랙에 올라간 versionCode 를 보여 준다(읽기만 함)"
+  lane :track_status do
+    json_key = ENV.fetch("GOOGLE_PLAY_JSON_KEY_PATH")
+    %w[internal production].each do |track|
+      codes = google_play_track_version_codes(track: track, json_key: json_key)
+      UI.important("TRACK #{track}: #{codes.inspect}")
+    end
+  end
 end

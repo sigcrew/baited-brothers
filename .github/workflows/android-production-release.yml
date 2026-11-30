@@ -11,6 +11,11 @@ on:
       version_code:
         description: "올릴 internal 빌드의 versionCode (예: 10072)"
         required: true
+      mode:
+        description: "promote: production 으로 올리기 / status: 트랙 상태만 보기"
+        type: choice
+        options: [promote, status]
+        default: promote
 
 permissions:
   contents: read
@@ -48,8 +53,15 @@ jobs:
           working-directory: android
 
       - name: Promote internal build to production
+        if: inputs.mode == 'promote'
         env:
           GOOGLE_PLAY_JSON_KEY_PATH: ${{ steps.google-auth.outputs.credentials_file_path }}
           PLAY_VERSION_CODE: ${{ inputs.version_code }}
         working-directory: android
         run: bundle exec fastlane promote_production
+
+      - name: Show track status
+        env:
+          GOOGLE_PLAY_JSON_KEY_PATH: ${{ steps.google-auth.outputs.credentials_file_path }}
+        working-directory: android
+        run: bundle exec fastlane track_status
