@@ -12,3 +12,7 @@
 -keep class com.facebook.react.turbomodule.** { *; }
 
 # Add any project specific keep options here:
+
+# 크래시 리포트의 줄 번호를 살린다(Play에 올리는 mapping.txt로 원래 이름을 복원).
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

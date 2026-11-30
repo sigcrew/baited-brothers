@@ -19,6 +19,8 @@ platform :android do
       track: "internal",
       release_status: "completed",
       aab: lane_context[SharedValues::GRADLE_AAB_OUTPUT_PATH],
+      # R8 난독화 매핑. Play Console의 비정상 종료 기록을 원래 이름으로 보여 준다.
+      mapping: File.expand_path("../app/build/outputs/mapping/release/mapping.txt", __dir__),
       json_key: json_key,
       skip_upload_apk: true,
       skip_upload_metadata: true,
