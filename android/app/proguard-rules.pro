@@ -16,3 +16,9 @@
 # 크래시 리포트의 줄 번호를 살린다(Play에 올리는 mapping.txt로 원래 이름을 복원).
 -keepattributes SourceFile,LineNumberTable
 -renamesourcefileattribute SourceFile
+
+# expo-notifications 의 자체 규칙 파일은 consumer 규칙으로 연결돼 있지 않다.
+# 빼면 R8 이 NotificationContent 의 직렬화 메서드를 지워 알림 예약이
+# NotSerializableException 으로 실패한다(오늘마음 앱에서 같은 버전으로 확인).
+-keep class expo.modules.notifications.** { *; }
+
