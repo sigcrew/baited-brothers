@@ -122,6 +122,7 @@ export const PendingCatchLifecycle = () => {
         capturedAt: job.capturedAt ?? undefined,
         locationAccuracyM: job.locationAccuracyM ?? undefined,
         locationCapturedAt: job.locationCapturedAt ?? undefined,
+        locationMocked: job.locationMocked ?? undefined,
         captureMethod: job.captureMethod,
         sizeCm: job.sizeCm ?? undefined,
         memo: job.memo ?? undefined,

@@ -13,6 +13,8 @@ export type RecordCapture = {
   capturedAt: string | null;
   locationAccuracyM: number | null;
   locationCapturedAt: string | null;
+  /** Android LocationObject.mocked. iOS·사진첩은 null. */
+  locationMocked: boolean | null;
   source: "camera" | "photo_library";
   tripId: string | null;
   tripName: string | null;

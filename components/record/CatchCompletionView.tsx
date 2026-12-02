@@ -98,6 +98,8 @@ const reasonMessage = (reason: string | null) => {
       return "촬영 당시 위치 정확도가 인증 기준을 충족하지 못했습니다.";
     case "location_timestamp_stale":
       return "촬영 시점과 위치 측정 시점을 함께 확인하지 못했습니다.";
+    case "location_mocked":
+      return "가짜 위치 앱이 켜진 상태에서 잡은 위치라 현장 인증을 하지 않았습니다.";
     case "duplicate_image":
       return "이미 인증에 사용된 사진과 동일한 사진입니다.";
     case "capture_timestamp_invalid":

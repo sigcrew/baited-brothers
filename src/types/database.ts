@@ -335,6 +335,9 @@ export type Database = {
           location_accuracy_m: number | null
           location_lng: number | null
           location_captured_at: string | null
+          /** Omitted by pre-2026-12 servers and select lists. */
+          location_mocked?: boolean | null
+          capture_platform?: string | null
           location_name: string | null
           memo: string | null
           original_custom_species_name: string | null
@@ -372,6 +375,8 @@ export type Database = {
           location_accuracy_m?: number | null
           location_lng?: number | null
           location_captured_at?: string | null
+          location_mocked?: boolean | null
+          capture_platform?: string | null
           location_name?: string | null
           memo?: string | null
           original_custom_species_name?: string | null
@@ -409,6 +414,8 @@ export type Database = {
           location_accuracy_m?: number | null
           location_lng?: number | null
           location_captured_at?: string | null
+          location_mocked?: boolean | null
+          capture_platform?: string | null
           location_name?: string | null
           memo?: string | null
           original_custom_species_name?: string | null
