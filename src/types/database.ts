@@ -693,6 +693,42 @@ export type Database = {
         Args: { p_user: string; p_block?: boolean }
         Returns: Json
       }
+      open_duel: {
+        Args: {
+          p_lat: number
+          p_lng: number
+          p_accuracy_m: number | null
+          p_mocked: boolean | null
+          p_minutes: number
+          p_radius_m: number
+          p_target_fish_id?: string | null
+        }
+        Returns: Json
+      }
+      join_duel: {
+        Args: { p_code: string; p_lat: number; p_lng: number; p_accuracy_m: number | null; p_mocked: boolean | null }
+        Returns: Json
+      }
+      cancel_duel: {
+        Args: { p_duel: string }
+        Returns: Json
+      }
+      confirm_duel: {
+        Args: { p_duel: string }
+        Returns: Json
+      }
+      review_duel_catch: {
+        Args: { p_duel: string; p_catch: string; p_accept: boolean }
+        Returns: Json
+      }
+      get_duel: {
+        Args: { p_duel: string }
+        Returns: Json
+      }
+      list_my_duels: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       consume_ai_identification_quota: {
         Args: Record<PropertyKey, never>
         Returns: {

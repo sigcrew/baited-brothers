@@ -19,6 +19,7 @@ import {
 } from "@/src/hooks/useFishingTrips";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import { useFishes } from "@/src/hooks/useFishes";
+import { ActiveDuelBanner } from "@/components/duels/ActiveDuelBanner";
 import { HERO_FALLBACK_TITLE, HERO_GUEST_SUBTITLE, pickSeasonalSpecies } from "@/src/lib/homeHero";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
 import { stampShortDateTime } from "@/src/lib/stampDate";
@@ -419,6 +420,7 @@ const HomeScreen = () => {
             </TouchableOpacity>
           </View>
         </ImageBackground>
+        {isLoggedIn ? <ActiveDuelBanner /> : null}
 
         {/* 할 일: 이어서 저장할 현장 기록과 정리할 지난 출조를 한 목록에 모은다. 없으면 숨긴다. */}
         {todoCount > 0 ? (

@@ -289,6 +289,28 @@ const FriendsScreen = () => {
               </TouchableOpacity>
             </View>
 
+            {/* 같이 낚시 대결 */}
+            {overview.friends.length > 0 ? (
+              <TouchableOpacity
+                accessibilityRole="button"
+                accessibilityLabel="같이 낚시 대결 열기"
+                onPress={() => router.push("/duels")}
+                className="mx-5 mt-3 flex-row items-center border px-5 py-4"
+                style={{ borderColor: FIELD_COLORS.rule, backgroundColor: "#FFFFFF" }}
+              >
+                <FontAwesome name="flag" size={16} color={FIELD_COLORS.teal} />
+                <View className="ml-3 min-w-0 flex-1">
+                  <Text className="text-[15px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+                    같이 낚시 대결
+                  </Text>
+                  <Text className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
+                    옆에 있는 친구와 그 자리에서 대결을 열어요
+                  </Text>
+                </View>
+                <FontAwesome name="angle-right" size={20} color={FIELD_COLORS.muted} />
+              </TouchableOpacity>
+            ) : null}
+
             {/* 코드로 추가 */}
             <View className="mt-5 bg-white px-5 pb-5 pt-5">
               <SectionHeader title="코드로 추가" label="ADD BY CODE" />
