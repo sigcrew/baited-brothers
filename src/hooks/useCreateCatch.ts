@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Platform } from "react-native";
 import { supabase } from "@/src/lib/supabase";
 import { useAuth } from "@/src/contexts/AuthContext";
 import type { Database, TablesInsert } from "@/src/types/database";
@@ -25,6 +26,8 @@ type CreateCatchInput = {
   capturedAt?: string;
   locationAccuracyM?: number;
   locationCapturedAt?: string;
+  /** Android LocationObject.mocked. iOS는 값이 없다. */
+  locationMocked?: boolean;
   captureMethod?: Database["public"]["Enums"]["capture_method"];
   sizeCm?: number;
   memo?: string;
@@ -66,6 +69,10 @@ const verifySavedCatch = async (
     return { status: "pending", reason: null };
   }
 };
+
+// 대결 점수에서 가짜 위치를 감지할 수 있는 기기(Android)인지 가르는 데 쓴다.
+const capturePlatform = (): "ios" | "android" | null =>
+  Platform.OS === "ios" || Platform.OS === "android" ? Platform.OS : null;
 
 export const useCreateCatch = () => {
   const { session } = useAuth();
@@ -193,6 +200,8 @@ export const useCreateCatch = () => {
         location_lng: input.longitude ?? null,
         location_accuracy_m: input.locationAccuracyM ?? null,
         location_captured_at: input.locationCapturedAt ?? null,
+        location_mocked: input.locationMocked ?? null,
+        capture_platform: capturePlatform(),
         size_cm: input.sizeCm ?? null,
         memo: input.memo?.trim() || null,
         capture_method: input.captureMethod ?? "live_camera",

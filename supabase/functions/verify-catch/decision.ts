@@ -17,9 +17,11 @@ export type CatchRow = {
   location_lng: number | null;
   location_accuracy_m: number | null;
   location_captured_at: string | null;
+  /** Android LocationObject.mocked. iOS·예전 앱 버전은 null(검사하지 않음). */
+  location_mocked?: boolean | null;
 };
 
-export const VERIFICATION_VERSION = 2;
+export const VERIFICATION_VERSION = 3;
 export const MAX_LOCATION_ACCURACY_M = 100;
 export const MAX_LOCATION_TIME_DELTA_MS = 2 * 60 * 1_000;
 export const MAX_FUTURE_CLOCK_SKEW_MS = 5 * 60 * 1_000;
@@ -44,6 +46,10 @@ export const decideStatus = (
     row.captured_at == null
   ) {
     return { status: "general_record", reason: "location_unavailable" };
+  }
+  // 가짜 GPS 앱으로 잡은 위치는 증거가 아니다. null(iOS·예전 버전)은 지금처럼 통과시킨다.
+  if (row.location_mocked === true) {
+    return { status: "general_record", reason: "location_mocked" };
   }
 
   const capturedAtMs = new Date(row.captured_at).getTime();

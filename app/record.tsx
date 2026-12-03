@@ -378,6 +378,7 @@ const RecordScreen = () => {
       longitude: nextCapture.longitude ?? undefined,
       locationAccuracyM: nextCapture.locationAccuracyM ?? undefined,
       locationCapturedAt: nextCapture.locationCapturedAt ?? undefined,
+      locationMocked: nextCapture.locationMocked ?? undefined,
     });
     const preservedCapture = {
       ...nextCapture,
@@ -432,6 +433,7 @@ const RecordScreen = () => {
         capturedAt: pending.capturedAt,
         locationAccuracyM: pending.locationAccuracyM,
         locationCapturedAt: pending.locationCapturedAt,
+        locationMocked: pending.locationMocked ?? null,
         source:
           pending.captureMethod === "photo_library"
             ? "photo_library"
@@ -611,6 +613,7 @@ const RecordScreen = () => {
         capturedAt: metadata.capturedAt,
         locationAccuracyM: null,
         locationCapturedAt: null,
+        locationMocked: null,
         source: "photo_library",
         tripId: tripId ?? null,
         tripName: tripName ?? null,
@@ -735,6 +738,9 @@ const RecordScreen = () => {
         locationCapturedAt: position
           ? new Date(position.timestamp).toISOString()
           : null,
+        // Android만 값이 있다. iOS는 undefined라 null로 저장된다.
+        locationMocked:
+          typeof position?.mocked === "boolean" ? position.mocked : null,
         source: "camera",
         tripId: tripId ?? null,
         tripName: tripName ?? null,
@@ -816,6 +822,7 @@ const RecordScreen = () => {
       capturedAt: capture.capturedAt ?? undefined,
       locationAccuracyM: capture.locationAccuracyM ?? undefined,
       locationCapturedAt: capture.locationCapturedAt ?? undefined,
+      locationMocked: capture.locationMocked ?? undefined,
       captureMethod:
         capture.source === "photo_library"
           ? "photo_library"

@@ -41,6 +41,8 @@ export type PendingCatchJob = {
   longitude: number | null;
   locationAccuracyM: number | null;
   locationCapturedAt: string | null;
+  /** Android LocationObject.mocked. iOS와 이 필드가 생기기 전에 저장된 기록은 null/없음. */
+  locationMocked?: boolean | null;
   selectedFishId: string | null;
   customSpeciesName: string | null;
   candidateFishIds: string[];
@@ -73,6 +75,7 @@ type PreservePendingCatchInput = {
   longitude?: number;
   locationAccuracyM?: number;
   locationCapturedAt?: string;
+  locationMocked?: boolean;
 };
 
 const STORAGE_KEY = "pending-catch-queue-v1";
@@ -281,6 +284,7 @@ export const preservePendingCatch = async (
     longitude: input.longitude ?? null,
     locationAccuracyM: input.locationAccuracyM ?? null,
     locationCapturedAt: input.locationCapturedAt ?? null,
+    locationMocked: input.locationMocked ?? null,
     selectedFishId: null,
     customSpeciesName: null,
     candidateFishIds: [],

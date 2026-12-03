@@ -65,7 +65,7 @@ Deno.serve(async (request) => {
     const { data, error: catchError } = await adminClient
       .from("user_catches")
       .select(
-        "id, user_id, fish_id, species_corrected_at, capture_method, image_path, captured_at, location_lat, location_lng, location_accuracy_m, location_captured_at",
+        "id, user_id, fish_id, species_corrected_at, capture_method, image_path, captured_at, location_lat, location_lng, location_accuracy_m, location_captured_at, location_mocked",
       )
       .eq("id", catchId)
       .eq("user_id", user.id)

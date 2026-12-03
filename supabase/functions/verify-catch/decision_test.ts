@@ -66,3 +66,17 @@ Deno.test("camera catches need accurate GPS taken close to the shutter time", ()
   const tenMinutesEarlier = new Date(NOW - 11 * 60_000).toISOString();
   assertEquals(decideStatus(row({ location_captured_at: tenMinutesEarlier }), NOW).reason, "location_timestamp_stale");
 });
+
+Deno.test("an Android catch taken with a mock location app is only a general record", () => {
+  assertEquals(decideStatus(row({ location_mocked: true }), NOW), { status: "general_record", reason: "location_mocked" });
+  assertEquals(
+    decideStatus(row({ location_mocked: true, capture_method: "photo_library", location_accuracy_m: null, location_captured_at: null }), NOW),
+    { status: "general_record", reason: "location_mocked" },
+  );
+});
+
+Deno.test("a real Android location and a missing mock flag (iOS, older app versions) still verify", () => {
+  assertEquals(decideStatus(row({ location_mocked: false }), NOW).status, "field_verified");
+  assertEquals(decideStatus(row({ location_mocked: null }), NOW).status, "field_verified");
+  assertEquals(decideStatus(row(), NOW).status, "field_verified");
+});
