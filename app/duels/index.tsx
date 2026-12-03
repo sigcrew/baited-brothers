@@ -18,6 +18,7 @@ import {
   DuelScreenHeader,
   DuelSection,
   DuelSectionHeader,
+  StatusBarCover,
 } from "@/components/duels/DuelParts";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
@@ -363,6 +364,7 @@ const DuelsScreen = () => {
           </>
         )}
       </ScrollView>
+      <StatusBarCover />
     </KeyboardAvoidingView>
   );
 };

@@ -52,6 +52,20 @@ export const DuelScreenHeader = ({
   );
 };
 
+/**
+ * 상태바(시계) 자리를 가리는 흰 띠. 화면이 위로 스크롤될 때 내용이 시계 뒤로 비쳐 보이지 않게
+ * ScrollView 바깥, 화면 맨 위에 고정한다. 대결·친구 화면이 같이 쓴다.
+ */
+export const StatusBarCover = ({ color = "#FFFFFF" }: { color?: string }) => {
+  const insets = useSafeAreaInsets();
+  return (
+    <View
+      pointerEvents="none"
+      style={{ position: "absolute", top: 0, left: 0, right: 0, height: insets.top, backgroundColor: color, zIndex: 10 }}
+    />
+  );
+};
+
 export const DuelSectionHeader = ({ title, label }: { title: string; label: string }) => (
   <View className="mb-1 flex-row items-end justify-between">
     <Text className="text-[22px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>

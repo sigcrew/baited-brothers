@@ -4,11 +4,12 @@ import { ActivityIndicator, Image, RefreshControl, ScrollView, Text, TouchableOp
 import QRCode from "react-native-qrcode-svg";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { DuelButton, DuelScreenHeader, DuelSection, DuelSectionHeader } from "@/components/duels/DuelParts";
+import { DuelButton, DuelScreenHeader, DuelSection, DuelSectionHeader, StatusBarCover } from "@/components/duels/DuelParts";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { useDuel, useDuels } from "@/src/hooks/useDuels";
 import {
   duelCatchStateLabel,
+  duelConfirmLine,
   duelFailureMessage,
   duelJoinUrl,
   duelOutcomeLabel,
@@ -75,8 +76,11 @@ const CatchRow = ({
   canReview,
   busy,
   onReview,
+  final = false,
 }: {
   item: DuelCatch;
+  /** 결과가 확정된 대결이면 true. 끝내 인정받지 못한 조과를 "점수 아님"으로 보인다. */
+  final?: boolean;
   photoUrl: string | null;
   canReview: boolean;
   busy: boolean;
@@ -94,8 +98,11 @@ const CatchRow = ({
           {item.species}
           {item.sizeCm != null ? ` · ${item.sizeCm}cm` : ""}
         </Text>
-        <Text className="mt-0.5 text-[12px]" style={{ color: STATE_COLORS[item.state], fontFamily: bodySemiBoldFont }}>
-          {duelCatchStateLabel(item.state)}
+        <Text
+          className="mt-0.5 text-[12px]"
+          style={{ color: final && item.state === "waiting" ? FIELD_COLORS.muted : STATE_COLORS[item.state], fontFamily: bodySemiBoldFont }}
+        >
+          {duelCatchStateLabel(item.state, final)}
           {item.capturedAt
             ? ` · ${new Date(item.capturedAt).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })}`
             : ""}
@@ -324,7 +331,10 @@ const DuelScreen = () => {
                 disabled={detail.myConfirmed || busy != null}
                 onPress={() => void settle()}
               />
-              <Text className="mt-2 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text className="mt-2 text-[13px] leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>
+                {duelConfirmLine(detail)}
+              </Text>
+              <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 바다에서 못 올린 조과가 있으면 올린 뒤에 확정하세요. 둘 다 확정하지 않아도 끝나고 24시간 뒤에 자동으로 확정돼요.
               </Text>
             </>
@@ -351,6 +361,7 @@ const DuelScreen = () => {
                 canReview={reviewable && item.state !== "auto" && item.state !== "off_target"}
                 busy={busy != null}
                 onReview={(accept) => void review(item, accept)}
+                final={detail.phase === "settled"}
               />
             ))
           )}
@@ -374,6 +385,7 @@ const DuelScreen = () => {
                 canReview={false}
                 busy={false}
                 onReview={() => undefined}
+                final={detail.phase === "settled"}
               />
             ))
           )}
@@ -397,6 +409,7 @@ const DuelScreen = () => {
         />
         {body()}
       </ScrollView>
+      <StatusBarCover />
     </View>
   );
 };

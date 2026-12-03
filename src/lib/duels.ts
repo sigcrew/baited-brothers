@@ -204,7 +204,9 @@ export const duelRewardNoteMessage = (note: string | null) => {
   }
 };
 
-export const duelCatchStateLabel = (state: DuelCatchState) => {
+/** 조과 상태 이름. 결과가 확정된 뒤(final)에는 끝내 인정받지 못한 조과를 "점수 아님"으로 보여 준다. */
+export const duelCatchStateLabel = (state: DuelCatchState, final = false) => {
+  if (final && state === "waiting") return "점수 아님";
   switch (state) {
     case "auto":
       return "현장 인증";
@@ -217,6 +219,15 @@ export const duelCatchStateLabel = (state: DuelCatchState) => {
     case "off_target":
       return "목표 외";
   }
+};
+
+/** 집계 중에 상대가 결과를 확정했는지 알려 주는 한 줄. */
+export const duelConfirmLine = (duel: Pick<DuelSummary, "myConfirmed" | "opponentConfirmed" | "opponent">) => {
+  const name = duel.opponent?.name ?? "상대";
+  if (duel.opponentConfirmed && duel.myConfirmed) return "둘 다 확정했어요. 곧 결과가 나와요.";
+  if (duel.opponentConfirmed) return `${name}님은 확정했어요. 나도 확정하면 바로 결과가 나와요.`;
+  if (duel.myConfirmed) return `${name}님은 아직 확정하지 않았어요.`;
+  return `${name}님도 아직 확정하지 않았어요.`;
 };
 
 export const duelOutcomeLabel = (outcome: DuelOutcome | null) =>

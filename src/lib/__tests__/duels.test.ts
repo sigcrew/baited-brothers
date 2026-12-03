@@ -1,6 +1,7 @@
 import {
   duelBannerLine,
   duelCatchStateLabel,
+  duelConfirmLine,
   duelFailureMessage,
   duelJoinUrl,
   duelRewardNoteMessage,
@@ -160,5 +161,23 @@ describe("join codes", () => {
     expect(parseDuelCodeFromScan("https://example.com/?friend=K7M2QX")).toBeNull();
     expect(parseDuelCodeFromScan("hello world this is long")).toBeNull();
     expect(parseDuelCodeFromScan("AB0")).toBeNull();
+  });
+});
+
+describe("tallying and settled wording", () => {
+  const base = { opponent: { id: "u2", name: "철수" }, myConfirmed: false, opponentConfirmed: false };
+
+  it("tells whether the opponent has confirmed", () => {
+    expect(duelConfirmLine({ ...base, opponentConfirmed: true })).toBe("철수님은 확정했어요. 나도 확정하면 바로 결과가 나와요.");
+    expect(duelConfirmLine({ ...base, myConfirmed: true })).toBe("철수님은 아직 확정하지 않았어요.");
+    expect(duelConfirmLine(base)).toBe("철수님도 아직 확정하지 않았어요.");
+    expect(duelConfirmLine({ ...base, opponent: null, opponentConfirmed: true })).toContain("상대님은 확정했어요");
+  });
+
+  it("shows unreviewed catches as not scored once the result is final", () => {
+    expect(duelCatchStateLabel("waiting")).toBe("인정 대기");
+    expect(duelCatchStateLabel("waiting", true)).toBe("점수 아님");
+    expect(duelCatchStateLabel("accepted", true)).toBe("인정됨");
+    expect(duelCatchStateLabel("auto", true)).toBe("현장 인증");
   });
 });

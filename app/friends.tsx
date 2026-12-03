@@ -15,6 +15,7 @@ import Share from "react-native-share";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
+import { StatusBarCover } from "@/components/duels/DuelParts";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { useFriends } from "@/src/hooks/useFriends";
@@ -453,6 +454,7 @@ const FriendsScreen = () => {
           </>
         )}
       </ScrollView>
+      <StatusBarCover />
     </KeyboardAvoidingView>
   );
 };
