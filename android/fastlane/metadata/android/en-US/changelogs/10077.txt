@@ -1,0 +1,4 @@
+- Start a 1:1 fishing match with a friend on the spot. Open a match and your friend joins with the code.
+- Catches you shoot with the in-app camera during the match count as points. Your friend can review and accept the ones not verified on site.
+- When the match ends, the app awards bait based on the result.
+- More accurate on-site catch verification.
