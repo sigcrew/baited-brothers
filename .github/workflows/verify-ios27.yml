@@ -28,13 +28,7 @@ jobs:
       - run: npm run typecheck
       - name: Install native dependencies
         working-directory: ios
-        run: |
-          # Refresh the SDK 54 snapshot only in this disposable checkout.
-          mv Podfile.lock "$RUNNER_TEMP/Podfile.sdk54.lock"
-          pod install --repo-update
-          echo "PODS_SNAPSHOT_BEGIN $(shasum -a 256 Podfile.lock | cut -d ' ' -f1)"
-          cat Podfile.lock
-          echo PODS_SNAPSHOT_END
+        run: pod install --deployment --repo-update
       - name: Build unsigned device archive
         run: |
           set -o pipefail
