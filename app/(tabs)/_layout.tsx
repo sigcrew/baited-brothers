@@ -28,14 +28,14 @@ const TabLayout = () => {
         name="index"
         options={{
           title: "홈",
-          tabBarIcon: ({ color, focused }) => <ArchiveTabIcon name="home" color={color} focused={focused} />,
+          tabBarIcon: ({ focused }) => <ArchiveTabIcon name="home" color={focused ? FIELD_COLORS.teal : FIELD_COLORS.inactive} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="journal"
         options={{
           title: "일지",
-          tabBarIcon: ({ color, focused }) => <ArchiveTabIcon name="journal" color={color} focused={focused} />,
+          tabBarIcon: ({ focused }) => <ArchiveTabIcon name="journal" color={focused ? FIELD_COLORS.teal : FIELD_COLORS.inactive} focused={focused} />,
         }}
       />
       <Tabs.Screen
@@ -47,21 +47,21 @@ const TabLayout = () => {
             position: "absolute",
             backgroundColor: "rgba(255, 255, 255, 0.94)",
           },
-          tabBarIcon: ({ color, focused }) => <ArchiveTabIcon name="map" color={color} focused={focused} />,
+          tabBarIcon: ({ focused }) => <ArchiveTabIcon name="map" color={focused ? FIELD_COLORS.teal : FIELD_COLORS.inactive} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="encyclopedia"
         options={{
           title: "수집",
-          tabBarIcon: ({ color, focused }) => <ArchiveTabIcon name="collection" color={color} focused={focused} />,
+          tabBarIcon: ({ focused }) => <ArchiveTabIcon name="collection" color={focused ? FIELD_COLORS.teal : FIELD_COLORS.inactive} focused={focused} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: "프로필",
-          tabBarIcon: ({ color, focused }) => <ArchiveTabIcon name="profile" color={color} focused={focused} />,
+          tabBarIcon: ({ focused }) => <ArchiveTabIcon name="profile" color={focused ? FIELD_COLORS.teal : FIELD_COLORS.inactive} focused={focused} />,
         }}
       />
     </Tabs>

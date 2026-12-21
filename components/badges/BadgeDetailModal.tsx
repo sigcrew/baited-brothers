@@ -239,7 +239,7 @@ export const BadgeDetailModal = ({
           </Text>
 
           <View className="flex-1 items-center justify-center">
-            <GestureDetector gesture={badgeGesture}>
+            <GestureDetector gesture={badgeGesture} touchAction="pan-y">
               <View
                 accessible
                 accessibilityRole="button"
@@ -247,14 +247,13 @@ export const BadgeDetailModal = ({
                 accessibilityActions={[{ name: "activate", label: "배지 뒤집기" }]}
                 onAccessibilityAction={flip}
                 className="h-[284px] w-[284px]"
-                style={{ touchAction: "pan-y" }}
               >
                 <Animated.View
                   accessibilityElementsHidden={isFlipped}
                   importantForAccessibility={isFlipped ? "no-hide-descendants" : "yes"}
                   className="items-center justify-center"
                   style={[
-                    StyleSheet.absoluteFillObject,
+                    StyleSheet.absoluteFill,
                     {
                       alignItems: "center",
                       backfaceVisibility: "hidden",
@@ -277,7 +276,7 @@ export const BadgeDetailModal = ({
                   importantForAccessibility={!isFlipped ? "no-hide-descendants" : "yes"}
                   className="items-center justify-center"
                   style={[
-                    StyleSheet.absoluteFillObject,
+                    StyleSheet.absoluteFill,
                     {
                       alignItems: "center",
                       backfaceVisibility: "hidden",

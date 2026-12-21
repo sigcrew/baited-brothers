@@ -212,7 +212,7 @@ export const FishCatalogSheet = ({
                       반영되지 않습니다.
                     </Text>
                   </TouchableOpacity>
-                ) : null
+                ) : undefined
               }
             />
           </View>
@@ -224,7 +224,7 @@ export const FishCatalogSheet = ({
 
 const styles = StyleSheet.create({
   backdrop: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: "rgba(0, 0, 0, 0.62)",
   },
   handleIndicator: {

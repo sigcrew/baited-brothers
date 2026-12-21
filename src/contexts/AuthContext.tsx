@@ -88,7 +88,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         void supabase.auth.stopAutoRefresh();
       }
     };
-    applyAppState(AppState.currentState);
+    if (AppState.currentState != null) applyAppState(AppState.currentState);
     const subscription = AppState.addEventListener("change", applyAppState);
     return () => {
       subscription.remove();

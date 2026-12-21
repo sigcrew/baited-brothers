@@ -389,7 +389,7 @@ const JournalScreen = () => {
                 <Text className="text-[10px] tracking-[1.4px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>END OF FIELD LOG</Text>
               ) : null}
             </View>
-          ) : null
+          ) : undefined
         )}
       />
 

@@ -770,7 +770,7 @@ const YearStatsScreen = () => {
         visible={shareVisible}
         animationType="slide"
         presentationStyle="fullScreen"
-        onRequestClose={() => !isSharing && setShareVisible(false)}
+        onRequestClose={() => { if (!isSharing) setShareVisible(false); }}
       >
         <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
           <View

@@ -1,4 +1,4 @@
-import { Image, type ImageSourcePropType, View } from "react-native";
+import { Image, View } from "react-native";
 
 type FieldBadgeAssetProps = {
   badgeId: string;
@@ -8,7 +8,7 @@ type FieldBadgeAssetProps = {
   opacity?: number;
 };
 
-const BADGE_IMAGES: Record<string, ImageSourcePropType> = {
+const BADGE_IMAGES: Record<string, number> = {
   trip_first: require("@/assets/images/badges/trip-first.png"),
   trips_5: require("@/assets/images/badges/trips-five.png"),
   trips_10: require("@/assets/images/badges/seasoned-voyage.png"),
