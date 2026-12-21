@@ -8,9 +8,13 @@ permissions:
 jobs:
   simulator:
     runs-on: xcode-27
-    timeout-minutes: 50
+    timeout-minutes: 80
     env:
       CI: '1'
+      # Offline launch only. No production credentials or backend access.
+      EXPO_PUBLIC_SUPABASE_URL: https://simulator.invalid
+      EXPO_PUBLIC_SUPABASE_ANON_KEY: simulator-placeholder
+      EXPO_PUBLIC_APP_URL: https://app.invalid
       SENTRY_DISABLE_AUTO_UPLOAD: 'true'
     steps:
       - uses: actions/checkout@v6
@@ -57,7 +61,10 @@ jobs:
             pid="${result##* }"
             [[ "$pid" =~ ^[0-9]+$ ]]
             sleep 30
-            kill -0 "$pid"
+            if ! kill -0 "$pid"; then
+              xcrun simctl spawn "$UDID" log show --last 45s --style compact --predicate "processID == $pid AND (messageType == error OR messageType == fault)" | grep -Ei 'fatal|exception|uncaught|crash|abort|missing|required' | cut -c1-250 | tail -15 || true
+              exit 1
+            fi
             xcrun simctl io "$UDID" screenshot --display=1 "$RUNNER_TEMP/launch-$attempt.png"
             test -s "$RUNNER_TEMP/launch-$attempt.png"
             echo "Launch $attempt survived 30 seconds"
