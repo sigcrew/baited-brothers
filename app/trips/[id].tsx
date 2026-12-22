@@ -13,7 +13,7 @@ import {
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { File, Paths } from "expo-file-system";
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";

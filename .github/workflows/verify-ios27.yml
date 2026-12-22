@@ -1,0 +1,40 @@
+name: Verify iOS 27
+on:
+  push:
+    branches: [chore/expo-sdk-58-ios27]
+    paths: [.github/workflows/verify-ios27.yml]
+permissions:
+  contents: read
+jobs:
+  archive:
+    runs-on: xcode-27
+    timeout-minutes: 45
+    env:
+      CI: '1'
+      SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22.22.0'
+      - name: Check toolchain
+        run: |
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version | grep '^27\.'
+          pod --version
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - name: Install native dependencies
+        working-directory: ios
+        run: pod install --deployment --repo-update
+      - name: Build unsigned device archive
+        run: |
+          set -o pipefail
+          xcodebuild -workspace ios/app.xcworkspace -scheme app \
+            -configuration Release -destination 'generic/platform=iOS' \
+            -archivePath "$RUNNER_TEMP/app.xcarchive" \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" archive -quiet
+          test -d "$RUNNER_TEMP/app.xcarchive/Products/Applications"

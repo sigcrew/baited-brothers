@@ -1,9 +1,9 @@
-jest.mock("expo-media-library", () => ({
+jest.mock("expo-media-library/legacy", () => ({
   requestPermissionsAsync: jest.fn(),
   getAssetInfoAsync: jest.fn(),
 }));
 
-import * as MediaLibrary from "expo-media-library";
+import * as MediaLibrary from "expo-media-library/legacy";
 import {
   extractLibraryPhotoMetadata,
   parseExifDate,

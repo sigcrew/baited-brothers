@@ -68,8 +68,8 @@ const PER_SPECIES_LIMIT = Math.max(
 const TARGET_SPECIES_SORTS = new Set(
   (process.env.PHOTO_CANDIDATE_SPECIES_SORTS ?? "")
     .split(",")
-    .map((value) => Number(value.trim()))
-    .filter((value) => Number.isInteger(value) && value >= 1 && value <= 60),
+    .map((value: string) => Number(value.trim()))
+    .filter((value: number) => Number.isInteger(value) && value >= 1 && value <= 60),
 );
 const isTargetSpecies = (sort: number) =>
   TARGET_SPECIES_SORTS.size === 0 || TARGET_SPECIES_SORTS.has(sort);
