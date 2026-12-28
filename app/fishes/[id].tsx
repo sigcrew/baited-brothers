@@ -12,6 +12,7 @@ import {
 } from "react-native";
 import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { FishThumb } from "@/components/collection/FishThumb";
@@ -610,6 +611,7 @@ const FishDetailScreen = () => {
           </Text>
         </InfoSection>
       </ScrollView>
+      <StatusBarCover />
     </View>
   );
 };

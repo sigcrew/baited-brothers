@@ -1,6 +1,7 @@
 import { ScrollView, Text, TouchableOpacity, View } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 import {
   FIELD_COLORS,
   bodyExtraBoldFont,
@@ -30,6 +31,7 @@ export default function PrivacyScreen() {
   const insets = useSafeAreaInsets();
 
   return (
+    <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
     <ScrollView
       showsVerticalScrollIndicator={false}
       className="flex-1"
@@ -103,5 +105,7 @@ export default function PrivacyScreen() {
         (sigcrew@sigcrew.com)을 통해 요청할 수 있습니다.
       </Section>
     </ScrollView>
+    <StatusBarCover color={FIELD_COLORS.foam} />
+    </View>
   );
 }

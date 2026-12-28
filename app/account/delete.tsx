@@ -5,9 +5,11 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
+  View,
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import {
@@ -46,6 +48,7 @@ export default function DeleteAccountScreen() {
   };
 
   return (
+    <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
     <ScrollView
       showsVerticalScrollIndicator={false}
       className="flex-1 px-6"
@@ -105,5 +108,7 @@ export default function DeleteAccountScreen() {
         )}
       </TouchableOpacity>
     </ScrollView>
+    <StatusBarCover color={FIELD_COLORS.foam} />
+    </View>
   );
 }
