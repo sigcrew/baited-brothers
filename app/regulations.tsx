@@ -109,7 +109,7 @@ const DayChip = ({ prefix, days, tone }: { prefix: string; days: number; tone: "
 /** 지역·어업 방식에 따라 기간이 달라지는 규정. 별표보다 뜻이 바로 읽히게 글자로 붙인다. */
 const ExceptionTag = () => (
   <View className="ml-1 border px-1" style={{ borderColor: FIELD_COLORS.orange }}>
-    <Text className="text-[9px] leading-[13px]" style={{ color: FIELD_COLORS.orange, fontFamily: bodyExtraBoldFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="text-[9px] leading-[13px]" style={{ color: FIELD_COLORS.orange, fontFamily: bodyExtraBoldFont }}>
       예외
     </Text>
   </View>
@@ -133,7 +133,7 @@ const SectionHead = ({ index, title, caption }: { index: string; title: string; 
         {index}
       </Text>
     </View>
-    <Text className="mt-1.5 text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-1.5 text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
       {caption}
     </Text>
   </View>
@@ -192,7 +192,7 @@ const ClosedNowWideCard = ({ entry, onPress }: { entry: ClosedSeasonEntry; onPre
           <Text numberOfLines={1} className="text-[20px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
             {fishName(entry.fish)}
           </Text>
-          <Text numberOfLines={3} className="mt-1 text-[12px] leading-[18px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" numberOfLines={3} className="mt-1 text-[12px] leading-[18px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             {entry.regulation.rule_text}
           </Text>
         </View>
@@ -419,7 +419,7 @@ const RegulationSheet = ({
               {regulationLabel(regulation)}
               {isAnnouncedWindow(regulation) ? ` · ${announcedRangeLabel(regulation)}` : ""}
             </Text>
-            <Text className="mt-1 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
               {regulation.rule_text}
             </Text>
             <TouchableOpacity onPress={() => Linking.openURL(regulation.source_url)} className="mt-1.5 flex-row items-center self-start">
@@ -443,7 +443,7 @@ const RegulationSheet = ({
             <FontAwesome name="long-arrow-right" size={16} color="#FFFFFF" />
           </TouchableOpacity>
         ) : (
-          <Text className="mt-6 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-6 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             이 어종을 기록하면 도감에서 특징과 사진을 볼 수 있어요.
           </Text>
         )}
@@ -505,7 +505,7 @@ const RegulationsScreen = () => {
           <Text className="mt-6 text-[40px] leading-[48px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
             금어기 달력
           </Text>
-          <Text className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             지금 잡아도 되는지, 몇 cm부터 가져갈 수 있는지 한 장에 모았습니다.
           </Text>
         </View>
@@ -556,7 +556,7 @@ const RegulationsScreen = () => {
               ))}
             </ScrollView>
           ) : !isLoading ? (
-            <Text className="mt-4 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-4 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
               지금은 도감 60종 중 금어기인 어종이 없어요.
               {nextUp && nextUp.state.kind === "open" ? ` 다음은 ${fishName(nextUp.fish)}, ${nextUp.state.startsInDays}일 뒤 시작합니다.` : ""}
             </Text>
@@ -615,14 +615,14 @@ const RegulationsScreen = () => {
           </View>
           <View className="mt-3 flex-row flex-wrap items-center" style={{ rowGap: 6 }}>
             <View style={{ width: 14, height: 8, backgroundColor: FIELD_COLORS.orange }} />
-            <Text className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>금어기</Text>
+            <Text lineBreakStrategyIOS="hangul-word" className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>금어기</Text>
             <View style={{ width: 14, height: 8, borderWidth: 1.5, borderStyle: "dashed", borderColor: FIELD_COLORS.orange, backgroundColor: ORANGE_WASH }} />
-            <Text className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>범위 중 고시 기간</Text>
+            <Text lineBreakStrategyIOS="hangul-word" className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>범위 중 고시 기간</Text>
             <View style={{ width: 2, height: 12, backgroundColor: FIELD_COLORS.teal }} />
-            <Text className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>오늘</Text>
+            <Text lineBreakStrategyIOS="hangul-word" className="ml-1.5 mr-4 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>오늘</Text>
             <View className="flex-row items-center">
               <ExceptionTag />
-              <Text className="ml-1.5 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>지역·어업 방식에 따라 다름</Text>
+              <Text lineBreakStrategyIOS="hangul-word" className="ml-1.5 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>지역·어업 방식에 따라 다름</Text>
             </View>
           </View>
         </View>
@@ -645,13 +645,13 @@ const RegulationsScreen = () => {
           </Text>
           {sources.map(([url, name]) => (
             <TouchableOpacity key={url} onPress={() => Linking.openURL(url)} className="mt-2 flex-row items-center">
-              <Text className="mr-2 flex-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mr-2 flex-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>
                 {name}
               </Text>
               <FontAwesome name="external-link" size={11} color={FIELD_COLORS.teal} />
             </TouchableOpacity>
           ))}
-          <Text className="mt-3 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             도감 60종 중 여기에 없는 어종은 수산자원관리법 시행령(별표 1·2)에 국가 금어기·금지체장이 없습니다. 참고용 정보이며, 시·도 조례나 어업 방식에 따라 기간이 다를 수 있으니 '예외' 표시가 있는 어종은 원문을 확인하세요.
           </Text>
         </View>

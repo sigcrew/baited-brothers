@@ -236,11 +236,11 @@ export default function ProfileEditScreen() {
             }}
           />
           {nameError ? (
-            <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
               {nameError}
             </Text>
           ) : null}
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-5 text-sm"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >

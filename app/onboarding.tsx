@@ -40,7 +40,7 @@ const Slide = ({ slide, width }: { slide: OnboardingSlide; width: number }) => (
     >
       {slide.title}
     </Text>
-    <Text className="mt-4 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-4 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
       {slide.body}
     </Text>
   </View>

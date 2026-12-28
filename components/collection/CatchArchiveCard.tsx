@@ -657,7 +657,7 @@ export const CatchArchiveCard = ({
                 >
                   NOTE
                 </Text>
-                <Text
+                <Text lineBreakStrategyIOS="hangul-word"
                   numberOfLines={2}
                   style={{
                     flex: 1,

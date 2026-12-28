@@ -56,7 +56,7 @@ const ForgotPasswordScreen = () => {
           <Text className="mt-2 text-[16px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
             메일을 확인해 주세요
           </Text>
-          <Text className="mt-1 text-[13px] leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[13px] leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
             {sentTo} 로 재설정 링크를 보냈습니다. 메일이 보이지 않으면 스팸함을 확인하거나 잠시 후 다시 요청해 주세요.
           </Text>
           <View className="mt-4 flex-row">
@@ -87,7 +87,7 @@ const ForgotPasswordScreen = () => {
           <AuthErrorBox message={formError} />
           <AuthPrimaryButton label="재설정 링크 보내기" onPress={handleSubmit} busy={isSubmitting} />
           <View className="mt-7 flex-row items-center justify-center">
-            <Text className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
               비밀번호가 기억나셨나요?{" "}
             </Text>
             <AuthInlineLink

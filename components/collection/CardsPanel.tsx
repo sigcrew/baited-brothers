@@ -298,7 +298,7 @@ export const CardsPanel = ({
     return (
       <View className="flex-1 items-center justify-center px-8">
         <Text className="text-lg font-semibold text-slate-900">조과 카드</Text>
-        <Text className="mt-2 text-center text-sm leading-5 text-slate-500">
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-sm leading-5 text-slate-500">
           로그인하면 인증한 조과가 앨범으로 쌓입니다.
         </Text>
         {onLoginPress ? (
@@ -364,7 +364,7 @@ export const CardsPanel = ({
         ListEmptyComponent={
           <View className="mt-6 items-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12">
             <Text className="font-semibold text-slate-900">아직 카드가 없어요</Text>
-            <Text className="mt-2 text-center text-sm leading-5 text-slate-500">
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-sm leading-5 text-slate-500">
               기록하기로 첫 조과를 남기면{"\n"}앨범에 카드가 생깁니다.
             </Text>
           </View>

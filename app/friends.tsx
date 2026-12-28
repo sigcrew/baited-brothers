@@ -220,7 +220,7 @@ const FriendsScreen = () => {
       <Text className="mt-6 text-[40px] leading-[48px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
         친구
       </Text>
-      <Text className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
         같이 낚시 가는 사람과 코드로 친구를 맺어요. 친구에게는 내 이름만 보여요.
       </Text>
     </View>
@@ -228,7 +228,7 @@ const FriendsScreen = () => {
 
   const notice = (message: string) => (
     <View className="mt-3 items-center bg-white px-5 py-12">
-      <Text className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
         {message}
       </Text>
     </View>
@@ -273,7 +273,7 @@ const FriendsScreen = () => {
               >
                 {formatFriendCode(overview.code)}
               </Text>
-              <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 이 코드를 친구에게 알려 주세요. 코드를 길게 누르면 복사할 수 있어요.
               </Text>
               <TouchableOpacity
@@ -382,7 +382,7 @@ const FriendsScreen = () => {
             <View className="mt-3 bg-white px-5 pb-2 pt-5">
               <SectionHeader title="내 친구" label={`${overview.friends.length} / ${overview.limit}`} />
               {overview.friends.length === 0 ? (
-                <Text className="py-6 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="py-6 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   아직 친구가 없어요. 코드를 주고받아 첫 친구를 맺어 보세요.
                 </Text>
               ) : (

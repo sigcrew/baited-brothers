@@ -179,7 +179,7 @@ export const FishCatalogSheet = ({
                   <Text className="mt-4" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
                     검색 결과가 없습니다
                   </Text>
-                  <Text className="mt-2 text-sm" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                  <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-sm" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                     다른 이름이나 학명으로 찾아보세요.
                   </Text>
                 </View>
@@ -204,7 +204,7 @@ export const FishCatalogSheet = ({
                     >
                       ‘{query.trim()}’ 도감 밖 어종으로 기록
                     </Text>
-                    <Text
+                    <Text lineBreakStrategyIOS="hangul-word"
                       className="mt-1 text-xs leading-5"
                       style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
                     >

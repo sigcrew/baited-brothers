@@ -31,7 +31,7 @@ const ProfileRow = ({ icon, label, color = FIELD_COLORS.ink, detail, detailUnit,
     <View style={{ width: 30, height: 24, alignItems: "center", justifyContent: "center" }}>
       <FontAwesome name={icon} size={19} color={color} />
     </View>
-    <Text className="ml-3 flex-1 text-[16px] leading-6" style={{ color, fontFamily: bodySemiBoldFont }}>{label}</Text>
+    <Text lineBreakStrategyIOS="hangul-word" className="ml-3 flex-1 text-[16px] leading-6" style={{ color, fontFamily: bodySemiBoldFont }}>{label}</Text>
     {detail ? (
       <View className="mr-3 flex-row items-baseline">
         <Text style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(17) }}>{detail}</Text>
@@ -49,7 +49,7 @@ const GuestLoginCard = ({ onLogin, onSignUp }: { onLogin: () => void; onSignUp: 
   <View className="my-6 border bg-white px-5 py-5" style={{ borderColor: FIELD_COLORS.rule }}>
     <Text className="text-[11px] tracking-[2px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>GUEST · 둘러보는 중</Text>
     <Text className="mt-2 text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>로그인하면 기록이 한 계정에 모입니다</Text>
-    <Text className="mt-2 text-sm leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-sm leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
       출조 계획, 현장 조과, 도감과 배지는 계정에 저장됩니다. 지도의 수온·물때도 로그인 후 볼 수 있습니다.
     </Text>
     <TouchableOpacity
@@ -116,7 +116,8 @@ const ProfileScreen = () => {
     { label: "조과 카드", value: catches.length, segment: "cards" },
   ] as const;
 
-  return <ScrollView showsVerticalScrollIndicator={false} className="flex-1" style={{ paddingTop: insets.top, backgroundColor: FIELD_COLORS.foam }} contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
+  // 다른 탭처럼 상태바 높이는 바깥 View가 차지한다. ScrollView에 직접 주면 스크롤한 내용이 시계 뒤로 비친다.
+  return <View className="flex-1" style={{ paddingTop: insets.top, backgroundColor: FIELD_COLORS.foam }}><ScrollView showsVerticalScrollIndicator={false} className="flex-1" contentContainerStyle={{ paddingBottom: insets.bottom + 24 }}>
     <ArchiveTabHeader
       title="프로필"
       backgroundColor={FIELD_COLORS.foam}
@@ -196,7 +197,7 @@ const ProfileScreen = () => {
             <Text className="mt-1 text-[17px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
               {yearReview.year} 나의 낚시 돌아보기
             </Text>
-            <Text className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               출조·조과·최대어를 한 장의 카드로
             </Text>
           </View>
@@ -251,7 +252,7 @@ const ProfileScreen = () => {
       {session ? <ProfileRow icon="sign-out" label="로그아웃" color={FIELD_COLORS.orange} onPress={() => void handleSignOut()} /> : null}
       {session ? <ProfileRow icon="user-times" label="계정 탈퇴" color={FIELD_COLORS.red} onPress={() => router.push("/account/delete")} /> : null}
     </View>
-  </ScrollView>;
+  </ScrollView></View>;
 };
 
 export default ProfileScreen;

@@ -119,7 +119,7 @@ const ResetPasswordScreen = () => {
       {phase === "verifying" ? (
         <View className="mt-10 items-center">
           <ActivityIndicator color={FIELD_COLORS.teal} />
-          <Text className="mt-3 text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             재설정 링크를 확인하는 중입니다.
           </Text>
         </View>

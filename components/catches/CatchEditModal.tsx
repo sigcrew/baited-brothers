@@ -197,7 +197,7 @@ export const CatchEditModal = ({
                 className="mt-2 flex-row items-center justify-between border px-4 py-3"
                 style={{ borderColor: FIELD_COLORS.rule }}
               >
-                <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
                   {selectedFishId
                     ? (fishes.find((fish) => fish.id === selectedFishId)
                         ?.name_ko ??
@@ -216,7 +216,7 @@ export const CatchEditModal = ({
               </TouchableOpacity>
               {item?.fish_id !== selectedFishId ||
               item?.custom_species_name !== customSpeciesName ? (
-                <Text
+                <Text lineBreakStrategyIOS="hangul-word"
                   className="mt-2 text-xs leading-5"
                   style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}
                 >

@@ -38,7 +38,7 @@ const PreferenceRow = ({
       >
         {title}
       </Text>
-      <Text
+      <Text lineBreakStrategyIOS="hangul-word"
         className="mt-2 text-xs leading-5"
         style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
       >
@@ -98,7 +98,7 @@ export default function NotificationSettingsScreen() {
         value={preferences.collectionUpdate}
         onChange={(value) => update("collectionUpdate", value)}
       />
-      <Text
+      <Text lineBreakStrategyIOS="hangul-word"
         className="mt-5 text-xs leading-5"
         style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
       >

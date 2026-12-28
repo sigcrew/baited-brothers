@@ -61,7 +61,7 @@ const RegulationNotice = ({ notice }: { notice: CatchRegulationNotice }) => {
         <Text className="text-[16px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
           방생 대상이에요
         </Text>
-        <Text className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           {reasons.join(" ")} 놓아 준 기록도 남길 수 있어요.
         </Text>
       </View>
@@ -82,7 +82,7 @@ const SizeLimitHint = ({ notice }: { notice: CatchRegulationNotice }) => {
   }
   if (notice.isUnderSize === true) return null;
   return (
-    <Text className="mt-2 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
       {notice.fishName} 금지체장 · {method} {limit}cm 이하는 방생
     </Text>
   );
@@ -116,7 +116,7 @@ export const RecognitionStatusCard = ({
         <ActivityIndicator color={FIELD_COLORS.teal} />
         <View className="ml-4 flex-1">
           <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>사진의 특징을 비교하고 있어요</Text>
-          <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             체형·지느러미·무늬를 도감 60종과 대조합니다.
           </Text>
           {isSlow ? (
@@ -139,13 +139,13 @@ export const RecognitionStatusCard = ({
       <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
         {error ? "AI 추천을 불러오지 못했어요" : "사진에서 식별 특징이 충분하지 않아요"}
       </Text>
-      <Text className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
         {error
           ? "다시 시도하거나 아래 도감 검색에서 직접 선택할 수 있습니다."
           : "반사와 가림을 줄이고, 한 마리의 머리부터 꼬리까지 보이는 옆면을 촬영해 주세요. 눈·입·지느러미가 선명하면 비교에 도움이 됩니다."}
       </Text>
       {!error && note ? (
-        <Text className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           AI가 안내한 이유 · {note}
         </Text>
       ) : null}
@@ -188,7 +188,7 @@ export const CandidateList = ({ rows, onSelect }: CandidateListProps) => {
         <Text className="text-lg" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>AI 어종 후보 추천</Text>
         <Text className="text-[9px] tracking-[1px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>TOP {rows.length}</Text>
       </View>
-      <Text className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
         사진에서 추정한 후보입니다. 식별 포인트를 비교한 뒤 선택해 주세요.
       </Text>
       {rows.map(({ fish }, index) => {
@@ -213,11 +213,11 @@ export const CandidateList = ({ rows, onSelect }: CandidateListProps) => {
               <Text numberOfLines={1} className="mt-1 text-[9px] uppercase tracking-[0.8px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
                 {scientificBinomial(fish.name)}
               </Text>
-              <Text numberOfLines={2} className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" numberOfLines={2} className="mt-2 text-xs leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
                 식별 포인트 · {fish.identification_features ?? "형태와 무늬를 도감 설명과 비교해 주세요."}
               </Text>
               {fish.similar_species_notes ? (
-                <Text numberOfLines={2} className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" numberOfLines={2} className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   유사종 차이 · {fish.similar_species_notes}
                 </Text>
               ) : null}
@@ -268,7 +268,7 @@ export const CatchDetailsForm = ({
     {customSpeciesName ? (
       <View className="mb-5 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.orange }}>
         <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>도감 밖 일반 기록</Text>
-        <Text className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           조과 카드에는 저장되지만 도감 해금·배지·개인 최대어·랭킹에는 반영되지 않습니다.
         </Text>
       </View>
@@ -278,7 +278,7 @@ export const CatchDetailsForm = ({
         <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
           {Platform.OS === "android" ? "일반 기록으로 저장" : "사진 위치 기반 인증"}
         </Text>
-        <Text className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           {Platform.OS === "android"
             // Android는 ACCESS_MEDIA_LOCATION을 쓰지 않아 보관함 사진의 촬영 위치를 읽지 못한다.
             ? "Android에서는 보관함 사진의 촬영 위치를 읽지 않아 일반 기록으로 저장됩니다. 도감과 배지에는 반영되지만 랭킹에는 오르지 않습니다. 현장 인증을 받으려면 앱 카메라로 촬영해 주세요."
@@ -315,11 +315,11 @@ export const CatchDetailsForm = ({
       style={{ borderColor: sizeError ? FIELD_COLORS.orange : undefined }}
     />
     {sizeError ? (
-      <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
         {sizeError}
       </Text>
     ) : sizeSource ? (
-      <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.teal, fontFamily: bodyFont }}>
         {sizeSource === "ruler"
           ? "사진 속 계측자 눈금에서 읽은 값입니다. 맞는지 확인해 주세요."
           : "AR로 잰 값입니다. 맞는지 확인해 주세요."}
@@ -448,13 +448,13 @@ export const CatchReviewScreen = ({
           </TouchableOpacity>
         </View>
         <Text className="mt-6 text-[24px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>어종을 확정해 주세요</Text>
-        <Text className="mt-1 text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           {aiEnabled
             ? "AI가 도감 60종 안에서 후보를 찾습니다. 추천 결과는 참고용이며 최종 선택은 직접 확인해 주세요."
             : "사진은 AI로 전송되지 않습니다. 도감에서 직접 어종을 선택해 주세요."}
         </Text>
         <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.orange }}>
-          <Text className="text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             {aiEnabled
               ? "AI가 어종을 자동으로 확정하거나 기록하지 않습니다. 후보 또는 도감 검색에서 어종을 선택한 뒤 직접 기록해 주세요."
               : "도감 60종 밖이라면 이름을 직접 입력해 일반 기록으로 남길 수 있습니다."}

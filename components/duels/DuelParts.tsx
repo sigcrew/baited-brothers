@@ -44,7 +44,7 @@ export const DuelScreenHeader = ({
         {title}
       </Text>
       {description ? (
-        <Text className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           {description}
         </Text>
       ) : null}
@@ -98,7 +98,7 @@ export const DuelChip = ({
       {label}
     </Text>
     {detail ? (
-      <Text className="mt-0.5 text-[11px]" style={{ color: selected ? "#E6F4F1" : FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-0.5 text-[11px]" style={{ color: selected ? "#E6F4F1" : FIELD_COLORS.muted, fontFamily: bodyFont }}>
         {detail}
       </Text>
     ) : null}

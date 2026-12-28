@@ -24,7 +24,7 @@ export default function PhotoContributions() {
     finally{setBusy(false);}
   };
   return <SettingsScaffold eyebrow="선택 · 자료 제공" title="사진 제공 관리" description="직접 동의해 제공한 사진만 관리합니다. 제공 여부는 조과 기록 기능에 영향을 주지 않습니다.">
-    <Text className="mt-5 leading-6" style={{fontFamily:bodyFont,color:FIELD_COLORS.muted}}>사진과 판별 결과는 어종 판별 품질 검토에 최대 90일 사용합니다. 공개·자동 학습에 사용하지 않으며, 선택한 어종은 미검수 참고 정보입니다. 연결된 조과를 삭제하면 제공 자료도 검토 대상에서 제외하고 순차 삭제합니다.</Text>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-5 leading-6" style={{fontFamily:bodyFont,color:FIELD_COLORS.muted}}>사진과 판별 결과는 어종 판별 품질 검토에 최대 90일 사용합니다. 공개·자동 학습에 사용하지 않으며, 선택한 어종은 미검수 참고 정보입니다. 연결된 조과를 삭제하면 제공 자료도 검토 대상에서 제외하고 순차 삭제합니다.</Text>
     {!session?<Text className="mt-5">로그인이 필요합니다.</Text>:<>
       <Text className="mt-5 text-lg" style={{fontFamily:bodySemiBoldFont}}>제공 중인 사진 {count}장</Text>
       {error && <Text accessibilityRole="alert" className="mt-3" style={{color:FIELD_COLORS.red}}>{error}</Text>}

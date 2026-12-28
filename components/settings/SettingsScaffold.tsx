@@ -59,14 +59,14 @@ export const SettingsScaffold = ({
       >
         {eyebrow}
       </Text>
-      <Text
+      <Text lineBreakStrategyIOS="hangul-word"
         className="mt-2 text-[34px] leading-[42px]"
         style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
       >
         {title}
       </Text>
       {description ? (
-        <Text
+        <Text lineBreakStrategyIOS="hangul-word"
           className="mt-3 text-sm leading-6"
           style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
         >
@@ -116,7 +116,7 @@ export const SettingsLinkRow = ({
         {label}
       </Text>
       {value ? (
-        <Text
+        <Text lineBreakStrategyIOS="hangul-word"
           className="mt-1 text-xs"
           style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
         >

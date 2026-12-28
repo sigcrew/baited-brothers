@@ -6,7 +6,7 @@ import { FIELD_COLORS, bodyExtraBoldFont, bodyFont, monoFont } from "@/src/theme
 export const AiConsentLoadingScreen = () => (
   <View className="flex-1 items-center justify-center px-8" style={{ backgroundColor: FIELD_COLORS.foam }}>
     <ActivityIndicator color={FIELD_COLORS.teal} />
-    <Text className="mt-4 text-sm" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+    <Text lineBreakStrategyIOS="hangul-word" className="mt-4 text-sm" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
       사진 처리 동의 상태를 확인하고 있어요
     </Text>
   </View>
@@ -33,16 +33,16 @@ export const AiConsentScreen = ({ onAccept, onContinueWithoutAi, onBack }: AiCon
       <Text className="text-[10px] tracking-[1.5px]" style={{ color: FIELD_COLORS.teal, fontFamily: monoFont }}>
         AI PHOTO ANALYSIS
       </Text>
-      <Text className="mt-4 text-[32px] leading-[42px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-4 text-[32px] leading-[42px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
         사진 판별 전{`\n`}확인이 필요해요
       </Text>
-      <Text className="mt-5 text-[15px] leading-7" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-5 text-[15px] leading-7" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
         촬영한 물고기 사진은 어종 후보 추천을 위해 Supabase 보안 함수를
         거쳐 Anthropic으로 전송됩니다. 위치 정보는 AI에 전송하지 않으며,
         사진은 조과를 저장하거나, 별도의 선택 동의로 개선용 사진을 제공할 때 앱 저장소에 보관됩니다.
       </Text>
       <View className="mt-6 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.orange }}>
-        <Text className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           AI 결과는 참고용이며 최종 어종은 사용자가 직접 선택합니다.
         </Text>
       </View>
@@ -74,7 +74,7 @@ export const AiConsentScreen = ({ onAccept, onContinueWithoutAi, onBack }: AiCon
         <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>개인정보 처리방침 보기</Text>
       </TouchableOpacity>
       <TouchableOpacity accessibilityRole="button" onPress={onBack} className="mt-2 items-center py-2">
-        <Text style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>동의하지 않고 돌아가기</Text>
+        <Text lineBreakStrategyIOS="hangul-word" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>동의하지 않고 돌아가기</Text>
       </TouchableOpacity>
     </View>
   );

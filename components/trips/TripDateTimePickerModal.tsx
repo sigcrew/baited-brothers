@@ -87,7 +87,7 @@ export const TripDateTimePickerModal = ({
                 TRIP SCHEDULE · {mode === "date" ? "DATE" : "TIME"}
               </Text>
             </View>
-            <Text className="text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               {mode === "date" ? "출조할 날" : "출발 시간"}
             </Text>
           </View>

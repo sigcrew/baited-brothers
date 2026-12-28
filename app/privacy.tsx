@@ -17,7 +17,7 @@ const Section = ({ title, children }: { title: string; children: string }) => (
     >
       {title}
     </Text>
-    <Text
+    <Text lineBreakStrategyIOS="hangul-word"
       className="mt-3 text-sm leading-6"
       style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
     >

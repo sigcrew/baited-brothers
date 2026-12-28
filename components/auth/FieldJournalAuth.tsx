@@ -147,7 +147,7 @@ export const AuthHeadline = ({ title, subtitle }: { title: string; subtitle?: st
       {title}
     </Text>
     {subtitle ? (
-      <Text className="mt-3 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
         {subtitle}
       </Text>
     ) : null}
@@ -217,7 +217,7 @@ export const AuthTextField = ({ label, secure = false, first = false, ...inputPr
 export const AuthErrorBox = ({ message }: { message: string | null }) =>
   message ? (
     <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.orange }}>
-      <Text
+      <Text lineBreakStrategyIOS="hangul-word"
         accessibilityLiveRegion="polite"
         className="text-[13px] leading-5"
         style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
@@ -280,7 +280,7 @@ export const AuthInlineLink = ({
 export const AuthPolicyNotice = ({ action = "계속하면" }: { action?: string }) => (
   // 한 Text 안에 링크를 넣어야 문장 전체가 자연스럽게 줄바꿈된다. 조각마다 Text를
   // 따로 두면 "에 동의하게 됩니다."만 다음 줄로 떨어진다.
-  <Text
+  <Text lineBreakStrategyIOS="hangul-word"
     className="mt-6 text-center text-[12px] leading-5"
     style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
   >

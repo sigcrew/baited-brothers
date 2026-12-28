@@ -167,7 +167,7 @@ const DuelsScreen = () => {
 
   const notice = (message: string) => (
     <View className="mt-3 items-center bg-white px-5 py-12">
-      <Text className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
         {message}
       </Text>
     </View>
@@ -201,7 +201,7 @@ const DuelsScreen = () => {
             {/* 코드로 참가 */}
             <DuelSection>
               <DuelSectionHeader title="코드로 참가" label="JOIN" />
-              <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 옆의 친구가 연 대결의 QR을 찍거나 코드를 넣어요. 서로 {"500m"} 안에 있어야 해요.
               </Text>
               <View className="mt-3 flex-row items-stretch">
@@ -281,7 +281,7 @@ const DuelsScreen = () => {
                       />
                     ))}
                   </View>
-                  <Text className="text-[11px] leading-4" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                  <Text lineBreakStrategyIOS="hangul-word" className="text-[11px] leading-4" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                     목표 어종이 아닌 조과는 점수에 들어가지 않아요.
                   </Text>
                 </View>
@@ -330,7 +330,7 @@ const DuelsScreen = () => {
               {isLoading && duels.length === 0 ? (
                 <ActivityIndicator className="py-6" color={FIELD_COLORS.teal} />
               ) : duels.length === 0 ? (
-                <Text className="py-6 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="py-6 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   아직 대결이 없어요. 친구와 같이 낚시하러 가면 대결을 열어 보세요.
                 </Text>
               ) : (

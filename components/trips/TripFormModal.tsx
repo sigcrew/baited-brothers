@@ -221,7 +221,6 @@ export const TripFormModal = ({
         accessibilityViewIsModal
         backdropComponent={renderBackdrop}
         backgroundStyle={styles.sheetBackground}
-        bottomInset={insets.bottom}
         enableDynamicSizing={false}
         enablePanDownToClose
         handleIndicatorStyle={styles.handleIndicator}
@@ -234,7 +233,7 @@ export const TripFormModal = ({
         <BottomSheetScrollView
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 }}
+          contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: 32 + insets.bottom }}
         >
           <View className="flex-row items-start justify-between">
             <View>
@@ -517,7 +516,7 @@ export const TripFormModal = ({
 
           {journalFields.length > 0 ? (
             <View className="mt-4">
-              <Text className="text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 {trip?.status === "planned" ? "출조 전날까지 준비 메모를 저장하면 배지 조건에 반영돼요." : "돌아보기와 현장에서 겪은 바람·물결은 배지에 반영돼요."}
               </Text>
               {journalFields.map(({ field, label, placeholder, maxLength }) => (
@@ -569,7 +568,7 @@ export const TripFormModal = ({
           </TouchableOpacity>
 
           {formError ? (
-            <Text className="mt-3 text-sm" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-sm" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
               {formError}
             </Text>
           ) : null}

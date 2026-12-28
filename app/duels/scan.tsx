@@ -57,7 +57,7 @@ const DuelScanScreen = () => {
         />
       ) : (
         <View className="flex-1 items-center justify-center px-8">
-          <Text className="text-center text-[15px] leading-6 text-white" style={{ fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[15px] leading-6 text-white" style={{ fontFamily: bodyFont }}>
             친구 폰의 대결 QR을 찍으려면 카메라 권한이 필요해요.
           </Text>
           <View className="mt-2 w-full">
@@ -89,7 +89,7 @@ const DuelScanScreen = () => {
             </Text>
           </View>
         ) : (
-          <Text className="text-center text-[14px] leading-6 text-white" style={{ fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6 text-white" style={{ fontFamily: bodyFont }}>
             친구가 연 대결 화면의 QR을 비춰 주세요.
           </Text>
         )}

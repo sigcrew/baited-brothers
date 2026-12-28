@@ -209,7 +209,6 @@ export const BadgeDetailModal = ({
       accessibilityViewIsModal
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.sheetBackground}
-      bottomInset={insets.bottom}
       enableDynamicSizing
       enablePanDownToClose
       handleIndicatorStyle={styles.handleIndicator}
@@ -218,7 +217,7 @@ export const BadgeDetailModal = ({
       onDismiss={onClose}
       style={styles.sheet}
     >
-      <BottomSheetView className="px-5 pb-6">
+      <BottomSheetView className="px-5" style={{ paddingBottom: 24 + insets.bottom }}>
         <View className="flex-row items-center justify-between border-b pb-3" style={{ borderColor: FIELD_COLORS.rule }}>
           <Text className="text-[11px] tracking-[1.8px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>
             FIELD MARK · {badge.category}
@@ -306,8 +305,8 @@ export const BadgeDetailModal = ({
           <Text className="text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
             {badge.title}
           </Text>
-          <Text className="mt-1 text-sm leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
-            {badge.description}
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-sm leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            {unlocked ? badge.description : "아직 잠겨 있어요"}
           </Text>
           <View className="mt-3 flex-row items-start">
             <Text className="w-16 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
@@ -327,7 +326,7 @@ export const BadgeDetailModal = ({
               </Text>
             </View>
           ) : null}
-          <Text className="mt-3 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             배지를 탭하거나 좌우로 밀면 뒷면이 보입니다.
           </Text>
         </View>

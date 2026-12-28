@@ -67,7 +67,7 @@ export default function DeleteAccountScreen() {
       >
         계정 탈퇴
       </Text>
-      <Text
+      <Text lineBreakStrategyIOS="hangul-word"
         className="mt-5 text-sm leading-6"
         style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
       >

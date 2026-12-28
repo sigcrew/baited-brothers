@@ -213,7 +213,7 @@ const FishRow = ({
             {scientificBinomial(fish.name).toUpperCase()}
           </Text>
           <View className="mt-3 h-px w-20" style={{ backgroundColor: FIELD_COLORS.rule }} />
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-3 text-xs leading-5"
             style={{ color: FIELD_COLORS.muted }}
             numberOfLines={2}

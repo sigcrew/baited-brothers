@@ -117,16 +117,15 @@ export const TripCoverActionSheet = ({
       accessibilityViewIsModal
       backdropComponent={renderBackdrop}
       backgroundStyle={styles.sheetBackground}
-      bottomInset={insets.bottom}
       enableDynamicSizing
       enablePanDownToClose
       handleIndicatorStyle={styles.handleIndicator}
-      maxDynamicContentSize={420}
+      maxDynamicContentSize={420 + insets.bottom}
       onDismiss={onClose}
       stackBehavior="push"
       style={styles.sheet}
     >
-      <BottomSheetView className="px-5 pb-7">
+      <BottomSheetView className="px-5" style={{ paddingBottom: 28 + insets.bottom }}>
         <View className="flex-row items-center justify-between border-b pb-3" style={{ borderColor: FIELD_COLORS.rule }}>
           <View>
             <Text className="text-[10px] tracking-[1.5px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>
@@ -154,7 +153,7 @@ export const TripCoverActionSheet = ({
           </View>
           <View className="ml-4 flex-1">
             <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>카메라로 촬영</Text>
-            <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>출조지 풍경을 바로 촬영합니다.</Text>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>출조지 풍경을 바로 촬영합니다.</Text>
           </View>
           <FontAwesome name="angle-right" size={22} color={FIELD_COLORS.teal} />
         </TouchableOpacity>
@@ -172,7 +171,7 @@ export const TripCoverActionSheet = ({
           </View>
           <View className="ml-4 flex-1">
             <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>사진 보관함에서 선택</Text>
-            <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>저장된 사진을 4:3 비율로 맞춥니다.</Text>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>저장된 사진을 4:3 비율로 맞춥니다.</Text>
           </View>
           <FontAwesome name="angle-right" size={22} color={FIELD_COLORS.teal} />
         </TouchableOpacity>
