@@ -23,6 +23,8 @@ import {
 type CatchArchiveCardProps = {
   item: UserCatch;
   variant: "compact" | "detail";
+  /** 조과에 자기 장소 이름이 없을 때 보여 줄 이름(연결된 출조의 장소). */
+  fallbackLocationName?: string;
   onLocationPress?: () => void;
   onMorePress?: () => void;
 };
@@ -273,6 +275,7 @@ const CardPhoto = ({
 export const CatchArchiveCard = ({
   item,
   variant,
+  fallbackLocationName,
   onLocationPress,
   onMorePress,
 }: CatchArchiveCardProps) => {
@@ -293,7 +296,8 @@ export const CatchArchiveCard = ({
     "color",
   );
   const memoExcerpt = getNormalizedMemo(item.memo);
-  const location = item.location_name?.trim() || "위치 미기록";
+  const location =
+    item.location_name?.trim() || fallbackLocationName?.trim() || "위치 미기록";
   const date = formatCaughtAt(item.caught_at);
   const cardNumber = getCardNumber(item.id);
   const verificationLabel = getVerificationLabel(item.verification_status);

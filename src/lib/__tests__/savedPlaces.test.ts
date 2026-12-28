@@ -1,4 +1,4 @@
-import { buildSavedPlaces } from "@/src/lib/savedPlaces";
+import { buildSavedPlaces, buildTripSpotNames, getCatchPlaceName } from "@/src/lib/savedPlaces";
 
 describe("buildSavedPlaces", () => {
   it("장소 이름이 없는 조과는 연결된 출조의 장소로 센다", () => {
@@ -50,5 +50,32 @@ describe("buildSavedPlaces", () => {
       ],
     });
     expect(places.map((place) => place.name)).toEqual(["무창포", "대천항"]);
+  });
+});
+
+describe("getCatchPlaceName", () => {
+  const tripSpotNames = buildTripSpotNames([
+    { id: "t1", spot_name: " 대천항 " },
+    { id: "t2", spot_name: "  " },
+    { id: "t3", spot_name: null },
+  ]);
+
+  it("장소 이름이 빈 출조는 넣지 않는다", () => {
+    expect([...tripSpotNames.entries()]).toEqual([["t1", "대천항"]]);
+  });
+
+  it("조과 자신의 장소 이름을 먼저 쓴다", () => {
+    expect(getCatchPlaceName({ location_name: "오천항", trip_id: "t1" }, tripSpotNames)).toBe("오천항");
+  });
+
+  it("자기 이름이 없으면 연결된 출조의 장소를 쓴다", () => {
+    expect(getCatchPlaceName({ location_name: null, trip_id: "t1" }, tripSpotNames)).toBe("대천항");
+    expect(getCatchPlaceName({ location_name: "  ", trip_id: "t1" }, tripSpotNames)).toBe("대천항");
+  });
+
+  it("출조가 없거나 출조에 장소가 없으면 이름이 없다", () => {
+    expect(getCatchPlaceName({ location_name: null, trip_id: null }, tripSpotNames)).toBeUndefined();
+    expect(getCatchPlaceName({ location_name: null, trip_id: "t2" }, tripSpotNames)).toBeUndefined();
+    expect(getCatchPlaceName({ location_name: null, trip_id: "nope" }, tripSpotNames)).toBeUndefined();
   });
 });
