@@ -6,15 +6,14 @@ import {
   TouchableOpacity,
   View,
 } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FieldScreenHeader } from "@/components/design/FieldScreenHeader";
 import { StatusBarCover } from "@/components/design/StatusBarCover";
 import {
   FIELD_COLORS,
-  bodyExtraBoldFont,
   bodyFont,
   bodySemiBoldFont,
-  monoFont,
 } from "@/src/theme/fieldJournal";
 
 export const SettingsScaffold = ({
@@ -28,59 +27,21 @@ export const SettingsScaffold = ({
   description?: string;
   children: ReactNode;
 }) => {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   return (
     <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
-    <ScrollView
-      className="flex-1"
-      style={{ backgroundColor: FIELD_COLORS.foam }}
-      contentContainerStyle={{
-        paddingTop: insets.top + 12,
-        paddingBottom: insets.bottom + 36,
-        paddingHorizontal: 24,
-      }}
-    >
-      <Stack.Screen options={{ headerShown: false }} />
-      <TouchableOpacity
-        accessibilityRole="button"
-        accessibilityLabel="이전 화면"
-        onPress={() => router.back()}
-        className="py-3"
+      <ScrollView
+        className="flex-1"
+        style={{ backgroundColor: FIELD_COLORS.foam }}
+        contentContainerStyle={{ paddingBottom: insets.bottom + 36 }}
       >
-        <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
-          ← 돌아가기
-        </Text>
-      </TouchableOpacity>
-      <Text
-        className="mt-4 text-[10px] tracking-[1.8px]"
-        style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}
-      >
-        {eyebrow}
-      </Text>
-      <Text lineBreakStrategyIOS="hangul-word"
-        className="mt-2 text-[34px] leading-[42px]"
-        style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
-      >
-        {title}
-      </Text>
-      {description ? (
-        <Text lineBreakStrategyIOS="hangul-word"
-          className="mt-3 text-sm leading-6"
-          style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
-        >
-          {description}
-        </Text>
-      ) : null}
-      <View
-        className="mt-6 border-t"
-        style={{ borderColor: FIELD_COLORS.rule }}
-      >
-        {children}
-      </View>
-    </ScrollView>
-    <StatusBarCover color={FIELD_COLORS.foam} />
+        <Stack.Screen options={{ headerShown: false }} />
+        <FieldScreenHeader stamp={eyebrow} title={title} description={description} />
+        {/* 좌우 여백은 머리와 같은 px-5. */}
+        <View className="px-5">{children}</View>
+      </ScrollView>
+      <StatusBarCover />
     </View>
   );
 };
