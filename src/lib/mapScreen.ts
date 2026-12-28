@@ -2,6 +2,7 @@ import { Platform } from "react-native";
 import type FontAwesome from "@expo/vector-icons/FontAwesome";
 import { evaluateCoastalSelection, isKoreaCoordinate } from "@/src/lib/coastalSelection";
 import { countDistinctMapCoordinates } from "@/src/lib/mapClustering";
+import { isTripOverdue } from "@/src/lib/tripSchedule";
 import type { UserCatch } from "@/src/hooks/useUserCatches";
 import type { FishingTrip } from "@/src/hooks/useFishingTrips";
 import { TAB_BAR_HEIGHT } from "@/src/theme/tabBar";
@@ -75,11 +76,14 @@ export const buildMapEntries = ({
   trips,
   favoriteSpots,
   currentEntry,
+  now = new Date(),
 }: {
   catches: UserCatch[];
   trips: FishingTrip[];
   favoriteSpots: FavoriteFishingSpot[];
   currentEntry: MapEntry | null;
+  /** 예정일이 지났는지 판단하는 기준 시각. */
+  now?: Date;
 }): MapEntry[] => {
   // 사진 위치가 없는 조과라도 출조에 연결돼 있으면 그 출조 장소에 놓는다. 그래야
   // 출조 시트의 "조과 N"과 기록 목록에 잡히고, 지도에서도 그 자리에 보인다.
@@ -137,7 +141,11 @@ export const buildMapEntries = ({
       shouldReverseGeocode: false,
       recordId: trip.id,
       recordedAt: trip.scheduled_at,
-      detailName: trip.status === "planned" ? "출조 예정" : trip.status === "done" ? "출조 완료" : "출조 취소",
+      // 예정일이 지난 예정 출조는 일지·홈과 같이 "예정일 지남"으로 보여 준다.
+      detailName:
+        trip.status === "planned"
+          ? isTripOverdue(trip.scheduled_at, now) ? "예정일 지남" : "출조 예정"
+          : trip.status === "done" ? "출조 완료" : "출조 취소",
     }];
   });
   const favoriteEntries = favoriteSpots.map((spot): MapEntry => ({
