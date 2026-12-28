@@ -15,6 +15,7 @@ import { Stack, useLocalSearchParams, useRouter } from "expo-router";
 import { File, Paths } from "expo-file-system";
 import * as MediaLibrary from "expo-media-library/legacy";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
@@ -43,6 +44,7 @@ import { toUserMessage } from "@/src/lib/appErrors";
 import { chooseTripCompletion, supportsTripJournal } from "@/src/lib/tripCompletion";
 
 const DEFAULT_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
+const TRIP_COVER_HEIGHT = 360;
 
 const STATUS_LABEL: Record<FishingTrip["status"], string> = {
   planned: "출조 예정",
@@ -62,6 +64,7 @@ const TripDetailScreen = () => {
   const params = useLocalSearchParams<{ id?: string }>();
   const tripId = typeof params.id === "string" ? params.id : "";
   const [editVisible, setEditVisible] = useState(false);
+  const [coverScrolledPast, setCoverScrolledPast] = useState(false);
   const [editingCatch, setEditingCatch] = useState<UserCatch | null>(null);
   const [isSavingCatch, setIsSavingCatch] = useState(false);
   const [savingPhotoCatchId, setSavingPhotoCatchId] = useState<string | null>(
@@ -312,6 +315,11 @@ const TripDetailScreen = () => {
           editVisible || editingCatch ? "no-hide-descendants" : "auto"
         }
         showsVerticalScrollIndicator={false}
+        scrollEventThrottle={16}
+        onScroll={(event) => {
+          const past = event.nativeEvent.contentOffset.y >= TRIP_COVER_HEIGHT - insets.top;
+          setCoverScrolledPast((current) => (current === past ? current : past));
+        }}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing || catchesRefreshing}
@@ -321,7 +329,7 @@ const TripDetailScreen = () => {
         }
         contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
       >
-        <ImageBackground source={coverSource} resizeMode="cover" style={{ height: 360, width: "100%" }}>
+        <ImageBackground source={coverSource} resizeMode="cover" style={{ height: TRIP_COVER_HEIGHT, width: "100%" }}>
           <View className="flex-row items-center justify-between px-5" style={{ paddingTop: insets.top + 12 }}>
             <TouchableOpacity
               accessibilityRole="button"
@@ -710,6 +718,8 @@ const TripDetailScreen = () => {
           </View>
         </View>
       </ScrollView>
+      {/* 커버 사진이 시계 밑을 지나간 뒤에만 가린다. 그 전에는 사진이 화면 끝까지 보여야 한다. */}
+      {coverScrolledPast ? <StatusBarCover /> : null}
 
       <TripFormModal
         visible={editVisible}

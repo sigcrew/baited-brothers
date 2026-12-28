@@ -3,6 +3,7 @@ import { Stack, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
 import { ActivityIndicator, ScrollView, Text, TouchableOpacity, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { YearStatsShareCard } from "@/components/share/YearStatsShareCard";
@@ -326,6 +327,7 @@ const ShopScreen = () => {
           </Text>
         </View>
       </ScrollView>
+      <StatusBarCover />
     </View>
   );
 };

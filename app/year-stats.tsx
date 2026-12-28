@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import Share from "react-native-share";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 import ViewShot, { type ViewShotRef } from "react-native-view-shot";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
@@ -739,6 +740,7 @@ const YearStatsScreen = () => {
           </>
         )}
       </ScrollView>
+      <StatusBarCover />
 
       {!isEmpty ? (
         <View
