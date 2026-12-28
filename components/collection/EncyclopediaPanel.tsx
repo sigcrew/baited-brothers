@@ -310,7 +310,7 @@ export const EncyclopediaPanel = ({
           horizontal
           showsHorizontalScrollIndicator={false}
           className="mt-5 -mx-5"
-          contentContainerStyle={{ paddingHorizontal: 20 }}
+          contentContainerClassName="px-5"
         >
           {CATEGORIES.map((item) => {
             const label = item ? CATEGORY_LABELS[item] : "전체";

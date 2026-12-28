@@ -45,7 +45,8 @@ export const BadgesPanel = ({ insetsBottom, unlockContext, isRefreshing = false,
     <FlatList
       data={rows}
       keyExtractor={(row) => row.key}
-      contentContainerStyle={{ paddingHorizontal: 20, paddingBottom: insetsBottom + 28 }}
+      contentContainerClassName="px-5"
+      contentContainerStyle={{ paddingBottom: insetsBottom + 28 }}
       refreshControl={onRefresh ? <RefreshControl refreshing={isRefreshing} onRefresh={onRefresh} tintColor={FIELD_COLORS.teal} /> : undefined}
       ListHeaderComponent={<View className="pt-5"><Text className="text-lg font-black" style={{ color: FIELD_COLORS.ink }}>획득한 배지 <Text style={{ color: FIELD_COLORS.teal }}>{unlockedCount} / {BADGE_CATALOG.length}</Text></Text></View>}
       renderItem={({ item: row }) => {

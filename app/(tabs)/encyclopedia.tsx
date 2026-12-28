@@ -220,7 +220,8 @@ const CollectionScreen = () => {
           backgroundColor={FIELD_COLORS.foam}
           onAction={() => router.push("/record")}
         />
-        <View className="px-7 pb-0" style={{ backgroundColor: FIELD_COLORS.foam }}>
+        {/* 좌우 여백은 머리(ArchiveTabHeader)와 아래 목록과 같은 px-5로 맞춘다. */}
+        <View className="px-5 pb-0" style={{ backgroundColor: FIELD_COLORS.foam }}>
           <View className="mt-3 flex-row justify-between">
             {SEGMENTS.map(({ key, label }) => {
               const isActive = segment === key;

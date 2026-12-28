@@ -349,8 +349,8 @@ export const CardsPanel = ({
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: "space-between" }}
+        contentContainerClassName="px-5"
         contentContainerStyle={{
-          paddingHorizontal: 20,
           paddingTop: 0,
           paddingBottom: insetsBottom + 28,
         }}
