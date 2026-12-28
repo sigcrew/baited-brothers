@@ -41,6 +41,7 @@ import {
 import { trackAnalyticsEvent } from "@/src/lib/analytics";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { toUserMessage } from "@/src/lib/appErrors";
+import { isTripOverdue } from "@/src/lib/tripSchedule";
 import { chooseTripCompletion, supportsTripJournal } from "@/src/lib/tripCompletion";
 
 const DEFAULT_COVER = require("@/assets/images/design/first-trip-cover-v1.png");
@@ -185,6 +186,11 @@ const TripDetailScreen = () => {
   const weekday = new Intl.DateTimeFormat("ko-KR", { weekday: "long" }).format(date);
   const fullDate = stampFullDateTime(date);
   const accent = actionColor(trip.status);
+  // 예정일이 지난 예정 출조는 일지·홈과 같이 "예정일 지남"으로 보여 준다.
+  const statusLabel =
+    trip.status === "planned" && isTripOverdue(trip.scheduled_at)
+      ? "예정일 지남"
+      : STATUS_LABEL[trip.status];
   const coverSource = trip.cover_image_url ? { uri: trip.cover_image_url } : DEFAULT_COVER;
 
   const submitEdit = async (input: UpdateTripInput) => {
@@ -342,7 +348,7 @@ const TripDetailScreen = () => {
             <View
               accessible
               accessibilityRole="text"
-              accessibilityLabel={`상태: ${STATUS_LABEL[trip.status]}`}
+              accessibilityLabel={`상태: ${statusLabel}`}
               className="items-end"
             >
               <Text
@@ -364,7 +370,7 @@ const TripDetailScreen = () => {
                     fontFamily: bodyExtraBoldFont,
                   }}
                 >
-                  {STATUS_LABEL[trip.status]}
+                  {statusLabel}
                 </Text>
               </View>
             </View>

@@ -48,6 +48,23 @@ describe("buildMapEntries", () => {
     expect(entries.find((entry) => entry.id === "catch:c-orphan")).toBeUndefined();
   });
 
+  it("labels a planned trip by whether its day has passed", () => {
+    const label = (status: string, now: Date) =>
+      buildMapEntries({
+        catches: [],
+        trips: [tripRow("t1", BUSAN.lat, BUSAN.lng, status)],
+        favoriteSpots: [],
+        currentEntry: null,
+        now,
+      })[0].detailName;
+    // tripRow의 예정일은 2026-10-21.
+    expect(label("planned", new Date(2026, 9, 20, 12))).toBe("출조 예정");
+    expect(label("planned", new Date(2026, 9, 21, 23))).toBe("출조 예정");
+    expect(label("planned", new Date(2026, 9, 23, 12))).toBe("예정일 지남");
+    expect(label("done", new Date(2026, 9, 23, 12))).toBe("출조 완료");
+    expect(label("canceled", new Date(2026, 9, 23, 12))).toBe("출조 취소");
+  });
+
   it("keeps coastal Korean records and drops inland, missing or foreign coordinates", () => {
     const entries = buildMapEntries({
       catches: [catchRow("c1", BUSAN.lat, BUSAN.lng), catchRow("c2", SEOUL.lat, SEOUL.lng), catchRow("c3", null, null)],
