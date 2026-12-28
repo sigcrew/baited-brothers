@@ -2,6 +2,7 @@ require File.join(File.dirname(`node --print "require.resolve('expo/package.json
 require File.join(File.dirname(`node --print "require.resolve('react-native/package.json')"`), "scripts/react_native_pods")
 
 require 'json'
+require_relative '../scripts/patch-fmt-apple-consteval'
 podfile_properties = JSON.parse(File.read(File.join(__dir__, 'Podfile.properties.json'))) rescue {}
 
 def ccache_enabled?(podfile_properties)
@@ -54,6 +55,10 @@ target 'app' do
   )
 
   post_install do |installer|
+    # Keep C++20 and dependency versions; use fmt's constexpr fallback on Apple.
+    fmt_patch = FmtAppleConsteval.patch!(installer.sandbox.root.join('fmt/include/fmt/base.h'))
+    Pod::UI.puts "fmt 11.0.2 Apple consteval compatibility: #{fmt_patch}"
+
     react_native_post_install(
       installer,
       config[:reactNativePath],
