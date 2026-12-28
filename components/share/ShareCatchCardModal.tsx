@@ -278,7 +278,7 @@ export const ShareCatchCardModal = ({
               themeId={cardThemeId}
             />
           </ViewShot>
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             style={{
               marginTop: 12,
               color: FIELD_COLORS.muted,

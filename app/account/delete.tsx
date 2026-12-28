@@ -9,6 +9,7 @@ import {
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FieldScreenHeader } from "@/components/design/FieldScreenHeader";
 import { StatusBarCover } from "@/components/design/StatusBarCover";
 import { useAuth } from "@/src/contexts/AuthContext";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
@@ -51,23 +52,14 @@ export default function DeleteAccountScreen() {
     <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
     <ScrollView
       showsVerticalScrollIndicator={false}
-      className="flex-1 px-6"
-      style={{ backgroundColor: FIELD_COLORS.foam, paddingTop: insets.top + 12 }}
+      className="flex-1"
+      style={{ backgroundColor: FIELD_COLORS.foam }}
       contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="이전 화면으로 돌아가기" onPress={() => router.back()} className="py-3">
-        <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
-          ← 돌아가기
-        </Text>
-      </TouchableOpacity>
-      <Text
-        className="mt-5 text-[34px]"
-        style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
-      >
-        계정 탈퇴
-      </Text>
-      <Text
+      <FieldScreenHeader stamp="ACCOUNT · DELETE" title="계정 탈퇴" fallbackHref="/settings" />
+      <View className="px-5">
+      <Text lineBreakStrategyIOS="hangul-word"
         className="mt-5 text-sm leading-6"
         style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
       >
@@ -107,8 +99,9 @@ export default function DeleteAccountScreen() {
           </Text>
         )}
       </TouchableOpacity>
+      </View>
     </ScrollView>
-    <StatusBarCover color={FIELD_COLORS.foam} />
+    <StatusBarCover />
     </View>
   );
 }

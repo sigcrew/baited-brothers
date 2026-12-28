@@ -213,7 +213,7 @@ const FishRow = ({
             {scientificBinomial(fish.name).toUpperCase()}
           </Text>
           <View className="mt-3 h-px w-20" style={{ backgroundColor: FIELD_COLORS.rule }} />
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-3 text-xs leading-5"
             style={{ color: FIELD_COLORS.muted }}
             numberOfLines={2}
@@ -310,7 +310,7 @@ export const EncyclopediaPanel = ({
           horizontal
           showsHorizontalScrollIndicator={false}
           className="mt-5 -mx-5"
-          contentContainerStyle={{ paddingHorizontal: 20 }}
+          contentContainerClassName="px-5"
         >
           {CATEGORIES.map((item) => {
             const label = item ? CATEGORY_LABELS[item] : "전체";

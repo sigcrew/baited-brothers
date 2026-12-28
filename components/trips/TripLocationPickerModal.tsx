@@ -360,7 +360,7 @@ export const TripLocationPickerModal = ({
                 <Text numberOfLines={1} className="text-xl" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
                   {selectedPlace?.name ?? "지도에서 해안 장소를 선택하세요"}
                 </Text>
-                <Text className="mt-1 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[11px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   {selectedPlace
                     ? `${selectedPlace.latitude.toFixed(5)}, ${selectedPlace.longitude.toFixed(5)}`
                     : "바다·항구·방파제 주변만 연결할 수 있습니다."}

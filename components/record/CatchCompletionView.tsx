@@ -346,7 +346,7 @@ export const CatchCompletionView = ({
           >
             {verificationLabel}
           </Text>
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-1 text-xs leading-5"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >
@@ -384,7 +384,7 @@ export const CatchCompletionView = ({
                 style={{ backgroundColor: FIELD_COLORS.rule }}
               />
             </View>
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="mt-3 text-center text-sm leading-6"
               style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
             >
@@ -426,7 +426,7 @@ export const CatchCompletionView = ({
                 size={21}
                 color={FIELD_COLORS.orange}
               />
-              <Text
+              <Text lineBreakStrategyIOS="hangul-word"
                 className="ml-5 flex-1 text-sm leading-6"
                 style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
               >
@@ -441,7 +441,7 @@ export const CatchCompletionView = ({
         )}
 
         {isDevelopmentTest ? (
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-3 text-center text-xs leading-5"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >

@@ -9,6 +9,7 @@ import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { EncyclopediaPanel } from "@/components/collection/EncyclopediaPanel";
 import { BadgesPanel } from "@/components/collection/BadgesPanel";
 import { CardsPanel } from "@/components/collection/CardsPanel";
+import { buildTripSpotNames } from "@/src/lib/savedPlaces";
 import { CatchEditModal } from "@/components/catches/CatchEditModal";
 import { ArchiveTabHeader } from "@/components/design/ArchiveTabHeader";
 import { createBadgeUnlockContext } from "@/src/data/badges";
@@ -173,6 +174,9 @@ const CollectionScreen = () => {
     [catches, previewMode, trips]
   );
 
+  // 출조 안에서 기록한 조과는 자기 장소 이름이 없어서, 카드에는 출조 장소를 대신 보여 준다.
+  const tripSpotNames = useMemo(() => buildTripSpotNames(trips), [trips]);
+
   const refreshCollection = () => {
     refetchFishes();
     refetchCatches();
@@ -216,7 +220,8 @@ const CollectionScreen = () => {
           backgroundColor={FIELD_COLORS.foam}
           onAction={() => router.push("/record")}
         />
-        <View className="px-7 pb-0" style={{ backgroundColor: FIELD_COLORS.foam }}>
+        {/* 좌우 여백은 머리(ArchiveTabHeader)와 아래 목록과 같은 px-5로 맞춘다. */}
+        <View className="px-5 pb-0" style={{ backgroundColor: FIELD_COLORS.foam }}>
           <View className="mt-3 flex-row justify-between">
             {SEGMENTS.map(({ key, label }) => {
               const isActive = segment === key;
@@ -273,6 +278,7 @@ const CollectionScreen = () => {
         <CardsPanel
           insetsBottom={insets.bottom}
           catches={displayCatches}
+          tripSpotNames={tripSpotNames}
           isLoading={catchesLoading}
           isRefreshing={catchesRefreshing}
           isLoggedIn={isLoggedIn || previewMode}

@@ -179,14 +179,14 @@ const TripTimelineRow = ({
           </View>
 
           {trip.memo ? (
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="mt-3 text-sm leading-6"
               style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
             >
               {trip.memo}
             </Text>
           ) : (
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="mt-3 text-sm"
               style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
             >
@@ -260,8 +260,8 @@ const JournalScreen = () => {
         keyExtractor={(trip) => trip.id}
         renderItem={({ item: trip }) => (
           <View
-            className="bg-white"
-            style={{ paddingHorizontal: compactTimeline ? 20 : 28 }}
+            className={compactTimeline ? "bg-white" : "bg-white px-7"}
+            style={compactTimeline ? { paddingHorizontal: 20 } : undefined}
           >
             <TripTimelineRow
               compact={compactTimeline}
@@ -354,7 +354,7 @@ const JournalScreen = () => {
             </View>
           ) : error ? (
             <View className="mx-7 items-center border-b px-6 py-14" style={{ borderColor: FIELD_COLORS.rule }}>
-              <Text className="text-center text-sm" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="text-center text-sm" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
                 출조 일지를 불러오지 못했습니다.
               </Text>
               <TouchableOpacity onPress={refetch} className="mt-5 px-5 py-3" style={{ backgroundColor: FIELD_COLORS.teal }}>
@@ -367,7 +367,7 @@ const JournalScreen = () => {
               <Text className="mt-5 text-[25px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
                 {filter === "all" ? "아직 남긴 출조가 없습니다" : `${STATUS_LABEL[filter as FishingTrip["status"]]} 출조가 없습니다`}
               </Text>
-              <Text className="mt-3 text-center text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-center text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 첫 목적지와 날짜를 남기면{`\n`}여기에 출조의 시간이 차곡차곡 쌓입니다.
               </Text>
               <TouchableOpacity onPress={openCreate} className="mt-6 px-6 py-3" style={{ backgroundColor: FIELD_COLORS.teal }}>

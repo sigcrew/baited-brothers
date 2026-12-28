@@ -1,12 +1,12 @@
-import { ScrollView, Text, TouchableOpacity, View } from "react-native";
-import { Stack, useRouter } from "expo-router";
+import { ScrollView, Text, View } from "react-native";
+import { Stack } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { FieldScreenHeader } from "@/components/design/FieldScreenHeader";
 import { StatusBarCover } from "@/components/design/StatusBarCover";
 import {
   FIELD_COLORS,
   bodyExtraBoldFont,
   bodyFont,
-  monoFont,
 } from "@/src/theme/fieldJournal";
 
 const Section = ({ title, children }: { title: string; children: string }) => (
@@ -17,7 +17,7 @@ const Section = ({ title, children }: { title: string; children: string }) => (
     >
       {title}
     </Text>
-    <Text
+    <Text lineBreakStrategyIOS="hangul-word"
       className="mt-3 text-sm leading-6"
       style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
     >
@@ -27,7 +27,6 @@ const Section = ({ title, children }: { title: string; children: string }) => (
 );
 
 export default function PrivacyScreen() {
-  const router = useRouter();
   const insets = useSafeAreaInsets();
 
   return (
@@ -36,30 +35,11 @@ export default function PrivacyScreen() {
       showsVerticalScrollIndicator={false}
       className="flex-1"
       style={{ backgroundColor: FIELD_COLORS.foam }}
-      contentContainerStyle={{
-        paddingTop: insets.top + 12,
-        paddingBottom: insets.bottom + 32,
-        paddingHorizontal: 24,
-      }}
+      contentContainerStyle={{ paddingBottom: insets.bottom + 32 }}
     >
       <Stack.Screen options={{ headerShown: false }} />
-      <TouchableOpacity accessibilityRole="button" accessibilityLabel="이전 화면으로 돌아가기" onPress={() => router.back()} className="py-3">
-        <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>
-          ← 돌아가기
-        </Text>
-      </TouchableOpacity>
-      <Text
-        className="mt-4 text-[34px]"
-        style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
-      >
-        개인정보 처리방침
-      </Text>
-      <Text
-        className="mt-2 text-[10px] tracking-[1.2px]"
-        style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}
-      >
-        EFFECTIVE · 2026.09.10
-      </Text>
+      <FieldScreenHeader stamp="EFFECTIVE · 2026.09.10" title="개인정보 처리방침" />
+      <View className="px-5">
       <Section title="수집하는 정보">
         계정 이메일과 로그인 제공자 정보, 사용자가 기록한 출조·조과·메모,
         촬영 사진, 사용자가 위치 인증을 선택한 경우 촬영 시점의 위치 정보,
@@ -104,8 +84,9 @@ export default function PrivacyScreen() {
         문의와 권리 행사는 운영 주체 SIGCREW의 지원 이메일
         (sigcrew@sigcrew.com)을 통해 요청할 수 있습니다.
       </Section>
+      </View>
     </ScrollView>
-    <StatusBarCover color={FIELD_COLORS.foam} />
+    <StatusBarCover />
     </View>
   );
 }

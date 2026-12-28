@@ -79,7 +79,7 @@ export default function FeedbackScreen() {
       title="문제 신고"
       description="문제를 재현하는 데 필요한 최소한의 내용만 받습니다."
     >
-      <View className="px-5 pb-8">
+      <View className="pb-8 pt-6">
         <Text
           className="text-sm"
           style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
@@ -152,11 +152,11 @@ export default function FeedbackScreen() {
           />
         </View>
         {messageError ? (
-          <Text accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
             {messageError}
           </Text>
         ) : null}
-        <Text
+        <Text lineBreakStrategyIOS="hangul-word"
           className="mt-2 text-right text-xs"
           style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
         >
@@ -167,7 +167,7 @@ export default function FeedbackScreen() {
           className="mt-5 border-l-4 bg-white px-4 py-3"
           style={{ borderLeftColor: FIELD_COLORS.orange }}
         >
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="text-xs leading-5"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >

@@ -4,6 +4,7 @@ import { useMemo } from "react";
 import { useUserCatches } from "@/src/hooks/useUserCatches";
 import { useFishingTrips } from "@/src/hooks/useFishingTrips";
 import { SettingsScaffold } from "@/components/settings/SettingsScaffold";
+import { buildSavedPlaces } from "@/src/lib/savedPlaces";
 import {
   FIELD_COLORS,
   bodyExtraBoldFont,
@@ -14,29 +15,10 @@ import {
 export default function SavedPlacesScreen() {
   const { catches } = useUserCatches();
   const { trips } = useFishingTrips();
-  const places = useMemo(() => {
-    const counts = new Map<
-      string,
-      { name: string; catches: number; trips: number }
-    >();
-    for (const item of catches) {
-      const name = item.location_name?.trim();
-      if (!name) continue;
-      const current = counts.get(name) ?? { name, catches: 0, trips: 0 };
-      current.catches += 1;
-      counts.set(name, current);
-    }
-    for (const trip of trips) {
-      const name = trip.spot_name?.trim();
-      if (!name) continue;
-      const current = counts.get(name) ?? { name, catches: 0, trips: 0 };
-      current.trips += 1;
-      counts.set(name, current);
-    }
-    return [...counts.values()].sort(
-      (a, b) => b.catches + b.trips - (a.catches + a.trips),
-    );
-  }, [catches, trips]);
+  const places = useMemo(
+    () => buildSavedPlaces({ catches, trips }),
+    [catches, trips],
+  );
 
   return (
     <SettingsScaffold
@@ -68,7 +50,7 @@ export default function SavedPlacesScreen() {
               >
                 {place.name}
               </Text>
-              <Text
+              <Text lineBreakStrategyIOS="hangul-word"
                 className="mt-1 text-xs"
                 style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
               >
@@ -92,7 +74,7 @@ export default function SavedPlacesScreen() {
           >
             아직 저장된 장소가 없습니다
           </Text>
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-2 text-center text-sm leading-6"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >

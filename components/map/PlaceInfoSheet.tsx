@@ -53,7 +53,7 @@ export const PlaceRecordsList = ({ entries, onOpen }: PlaceRecordsListProps) => 
         <Text className="mt-3 text-base" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
           반경 2km 안에 기록이 없습니다
         </Text>
-        <Text className="mt-2 text-center text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           이 장소로 출조를 만들거나 조과 위치를 남기면 여기에서 함께 볼 수 있습니다.
         </Text>
       </View>
@@ -112,7 +112,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
   return (
     <>
       {timeline.length ? (
-        <View className="mt-3 border-y py-3" style={{ borderColor: FIELD_COLORS.rule }}>
+        <View className="border-b py-3" style={{ borderColor: FIELD_COLORS.rule }}>
           <View className="mb-2 flex-row items-center justify-between">
             <Text className="text-[9px] tracking-[1.2px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>
               24H OUTLOOK · 시간대별 출조 정보
@@ -131,7 +131,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
                     {forecast.temperatureC == null ? "-" : `${forecast.temperatureC.toFixed(0)}°`}
                   </Text>
                 </View>
-                <Text className="mt-1 text-[9px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[9px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   강수 {forecast.precipitationProbabilityPercent == null ? "-" : `${forecast.precipitationProbabilityPercent.toFixed(0)}%`}
                 </Text>
                 <Text className="mt-0.5 text-[9px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>
@@ -148,7 +148,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
                     {tide.type === "high" ? "만조" : "간조"} {formatClock(tide.at)}
                   </Text>
                   {tide.heightCm == null ? null : (
-                    <Text className="ml-1 text-[9px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>{tide.heightCm.toFixed(0)}cm</Text>
+                    <Text lineBreakStrategyIOS="hangul-word" className="ml-1 text-[9px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>{tide.heightCm.toFixed(0)}cm</Text>
                   )}
                 </View>
               ))}
@@ -173,7 +173,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
                 {conditions.station.name} 관측소 · 선택 지점에서 {conditions.station.distanceKm.toFixed(1)}km
               </Text>
               <View className="mt-1 flex-row items-center">
-                <Text className="text-[10px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="text-[10px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   국립해양조사원 · {formatObservedAgo(conditions.observedAt)}
                 </Text>
                 <View className="mx-2 h-3 w-px" style={{ backgroundColor: FIELD_COLORS.rule }} />
@@ -203,7 +203,7 @@ export const MarineConditionsPanel = ({ conditions, isLoading, error, onRefetch,
           ) : isLoading ? (
             <View className="flex-row items-center">
               <ActivityIndicator size="small" color={FIELD_COLORS.teal} />
-              <Text className="ml-2 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>인근 관측소를 찾는 중입니다</Text>
+              <Text lineBreakStrategyIOS="hangul-word" className="ml-2 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>인근 관측소를 찾는 중입니다</Text>
             </View>
           ) : (
             <TouchableOpacity accessibilityRole="button" onPress={onRefetch} className="flex-row items-center">

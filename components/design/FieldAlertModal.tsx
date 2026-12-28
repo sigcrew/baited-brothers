@@ -82,14 +82,14 @@ export const FieldAlertModal = ({
         </View>
 
         <View className="px-5 pb-5 pt-6">
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             accessibilityRole="header"
             className="text-[23px] leading-[32px] tracking-[-0.5px]"
             style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}
           >
             {title}
           </Text>
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="mt-3 text-[14px] leading-6"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >

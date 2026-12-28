@@ -405,7 +405,7 @@ const TripDetailScreen = () => {
           <View className="mt-5">
             <ArchiveRule ticks />
           </View>
-          <Text className="mt-5 text-sm leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-5 text-sm leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
             {trip.memo || "이 출조에 남겨둔 메모가 없습니다."}
           </Text>
           {supportsTripJournal(trip) && trip.status !== "canceled" ? (
@@ -413,7 +413,7 @@ const TripDetailScreen = () => {
               {([["준비 메모", trip.preparation_note], ["돌아보기", trip.reflection_note], ["바람", trip.wind_note], ["물결", trip.wave_note]] as const)
                 .filter(([, value]) => Boolean(value))
                 .map(([label, value]) => (
-                  <Text key={label} className="mt-1 text-xs" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>{label} · {value}</Text>
+                  <Text lineBreakStrategyIOS="hangul-word" key={label} className="mt-1 text-xs" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>{label} · {value}</Text>
                 ))}
               <TouchableOpacity
                 accessibilityRole="button"
@@ -592,7 +592,7 @@ const TripDetailScreen = () => {
                             item.custom_species_name ??
                             "어종 미확인"}
                         </Text>
-                        <Text
+                        <Text lineBreakStrategyIOS="hangul-word"
                           className="mt-2 text-sm"
                           style={{
                             color: FIELD_COLORS.ink,
@@ -620,7 +620,7 @@ const TripDetailScreen = () => {
                         >
                           FIELD NOTE
                         </Text>
-                        <Text
+                        <Text lineBreakStrategyIOS="hangul-word"
                           className="mt-2 text-sm leading-5"
                           style={{
                             color: FIELD_COLORS.muted,
@@ -710,7 +710,7 @@ const TripDetailScreen = () => {
               <View className="items-center border-b px-6 py-12" style={{ borderColor: FIELD_COLORS.rule }}>
                 <FontAwesome name="camera" size={28} color={FIELD_COLORS.muted} />
                 <Text className="mt-4 text-lg" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>아직 현장 기록이 없습니다</Text>
-                <Text className="mt-2 text-center text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   이 출조에서 잡은 물고기를 촬영하면{`\n`}사진과 조과가 시간순으로 쌓입니다.
                 </Text>
               </View>

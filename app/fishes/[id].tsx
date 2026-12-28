@@ -75,7 +75,7 @@ const Label = ({ children }: { children: React.ReactNode }) => (
 );
 
 const Value = ({ children }: { children: React.ReactNode }) => (
-  <Text className="mt-1 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+  <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[15px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
     {children}
   </Text>
 );
@@ -197,7 +197,7 @@ const LockedFishDetail = ({
             className="my-6 h-px w-20"
             style={{ backgroundColor: FIELD_COLORS.rule }}
           />
-          <Text
+          <Text lineBreakStrategyIOS="hangul-word"
             className="text-center text-[15px] leading-7"
             style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
           >
@@ -252,7 +252,7 @@ const LockedFishDetail = ({
             >
               발견 기록하기
             </Text>
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="mt-1 text-[11px] text-white/80"
               style={{ fontFamily: bodyFont }}
             >
@@ -321,7 +321,7 @@ const FishDetailScreen = () => {
         <Stack.Screen options={{ headerShown: false }} />
         <Text className="text-[28px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>도감 정보를 찾지 못했습니다</Text>
         {error ? (
-          <Text className="mt-3 text-center text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-center text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             {error.message}
           </Text>
         ) : null}
@@ -446,7 +446,7 @@ const FishDetailScreen = () => {
             <Metric label="최대 크기" value={fish.max_size_cm ? `${fish.max_size_cm}cm` : "-"} />
             <Metric label="발견 난이도" value={`${fish.discovery_difficulty ?? "-"}/5`} />
           </View>
-          <Text className="mt-5 text-[15px] leading-7" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-5 text-[15px] leading-7" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
             {fish.description?.trim() || "기본 설명을 검토하고 있습니다."}
           </Text>
         </InfoSection>
@@ -490,7 +490,7 @@ const FishDetailScreen = () => {
           <View className="mt-5"><Label>환경</Label><Value>{fish.habitat_environment ?? "서식 환경 검토 중"}</Value></View>
           <View className="mt-5"><Label>대표 채비</Label><Value>{fish.fishing_methods.join(" · ") || "채비 정보 검토 중"}</Value></View>
           <View className="mt-5"><Label>미끼 · 루어</Label><Value>{fish.recommended_baits.join(" · ") || "미끼 정보 검토 중"}</Value></View>
-          <Text className="mt-5 text-[11px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-5 text-[11px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             시즌과 채비는 지역·수온·출조 방식에 따라 달라지는 편집 가이드입니다.
           </Text>
         </InfoSection>
@@ -523,7 +523,7 @@ const FishDetailScreen = () => {
                   </Text>
                   <Text className="text-[9px] tracking-[1px]" style={{ color: FIELD_COLORS.muted, fontFamily: monoFont }}>2026 VERIFIED</Text>
                 </View>
-                <Text className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>{regulation.rule_text}</Text>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>{regulation.rule_text}</Text>
                 <TouchableOpacity className="mt-3 flex-row items-center" onPress={() => Linking.openURL(regulation.source_url)}>
                   <Text className="mr-2 text-[11px]" style={{ color: FIELD_COLORS.teal, fontFamily: bodySemiBoldFont }}>해양수산부 원문</Text>
                   <FontAwesome name="external-link" size={11} color={FIELD_COLORS.teal} />
@@ -531,7 +531,7 @@ const FishDetailScreen = () => {
               </View>
             )) : (
               <View className="border bg-white p-4" style={{ borderColor: FIELD_COLORS.rule }}>
-                <Text className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   2026년 국가 기준에서 이 종에 연결된 금어기·금지체장 항목이 없습니다. 지역 조례는 별도로 확인하세요.
                 </Text>
               </View>
@@ -566,7 +566,7 @@ const FishDetailScreen = () => {
             <TouchableOpacity onPress={() => router.push("/record")} className="flex-row items-center justify-between border px-4 py-5" style={{ borderColor: FIELD_COLORS.rule }}>
               <View>
                 <Text className="text-base" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>첫 발견을 기록해보세요</Text>
-                <Text className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>사진과 장소가 이곳에 쌓입니다.</Text>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>사진과 장소가 이곳에 쌓입니다.</Text>
               </View>
               <FontAwesome name="long-arrow-right" size={20} color={FIELD_COLORS.teal} />
             </TouchableOpacity>
@@ -590,7 +590,7 @@ const FishDetailScreen = () => {
             </View>
           ) : (
             <View className="mb-5 border p-4" style={{ borderColor: FIELD_COLORS.rule }}>
-              <Text className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 재사용 조건이 확인된 대표 이미지를 검토 중입니다.
               </Text>
             </View>

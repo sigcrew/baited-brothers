@@ -425,7 +425,7 @@ const YearStatsScreen = () => {
 
         {isEmpty && !isLoading ? (
           <View className="bg-white px-5 py-8">
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="text-[15px] leading-6"
               style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}
             >
@@ -514,7 +514,7 @@ const YearStatsScreen = () => {
                       </Text>
                     </>
                   ) : (
-                    <Text
+                    <Text lineBreakStrategyIOS="hangul-word"
                       className="mt-1.5 text-[13px] leading-5"
                       style={{
                         color: FIELD_COLORS.muted,
@@ -818,7 +818,7 @@ const YearStatsScreen = () => {
             >
               <YearStatsShareCard key={images.revision} stats={stats} width={cardWidth} themeId={cardThemeId} imageEvents={images.imageEvents} />
             </ViewShot>
-            <Text
+            <Text lineBreakStrategyIOS="hangul-word"
               className="mt-4 text-center text-[12px] leading-5"
               style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}
             >

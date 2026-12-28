@@ -436,7 +436,7 @@ export const YearStatsShareCard = ({
               >
                 출조부터 도감까지, 나만의 낚시 일지
               </Text>
-              <Text
+              <Text lineBreakStrategyIOS="hangul-word"
                 style={{
                   marginTop: px(1),
                   color: COLORS.teal,

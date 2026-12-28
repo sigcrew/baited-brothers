@@ -143,7 +143,7 @@ const SignupScreen = () => {
       <GoogleSignInButton fieldJournal />
 
       <View className="mt-7 flex-row items-center justify-center">
-        <Text className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyFont }}>
           이미 계정이 있으신가요?{" "}
         </Text>
         <AuthInlineLink

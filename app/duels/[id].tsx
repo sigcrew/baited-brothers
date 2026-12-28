@@ -225,7 +225,7 @@ const DuelScreen = () => {
     }
     if (!detail || missing) {
       return (
-        <Text className="mt-10 px-5 text-center text-[14px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-10 px-5 text-center text-[14px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           대결을 찾을 수 없어요.
         </Text>
       );
@@ -258,14 +258,14 @@ const DuelScreen = () => {
                 >
                   {formatFriendCode(detail.code)}
                 </Text>
-                <Text className="mt-2 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   옆의 친구가 친구 → 대결에서 이 QR을 찍거나 코드를 넣으면 바로 시작해요.
                   {"\n"}
                   {left > 0 ? `${formatDuelRemaining(left)} 안에 참가해야 해요.` : "코드가 곧 만료돼요."}
                 </Text>
               </>
             ) : (
-              <Text className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 {detail.phase === "canceled" ? "취소됐거나 아무도 참가하지 않아 끝난 대결이에요." : "친구의 참가를 기다리고 있어요."}
               </Text>
             )}
@@ -313,7 +313,7 @@ const DuelScreen = () => {
               {detail.myReward ? `앱이 주는 미끼 ${detail.myReward}개를 받았어요.` : "이번 대결은 기록만 남았어요."}
             </Text>
             {duelRewardNoteMessage(detail.myRewardNote) ? (
-              <Text className="mt-1 text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 {duelRewardNoteMessage(detail.myRewardNote)}
               </Text>
             ) : null}
@@ -331,10 +331,10 @@ const DuelScreen = () => {
                 disabled={detail.myConfirmed || busy != null}
                 onPress={() => void settle()}
               />
-              <Text className="mt-2 text-[13px] leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[13px] leading-5" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>
                 {duelConfirmLine(detail)}
               </Text>
-              <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+              <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                 바다에서 못 올린 조과가 있으면 올린 뒤에 확정하세요. 둘 다 확정하지 않아도 끝나고 24시간 뒤에 자동으로 확정돼요.
               </Text>
             </>
@@ -344,12 +344,12 @@ const DuelScreen = () => {
         <DuelSection>
           <DuelSectionHeader title={`${detail.opponent?.name ?? "상대"}님의 조과`} label={`${theirs.length} CATCHES`} />
           {reviewable && theirs.some((item) => item.state === "waiting") ? (
-            <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               사진을 보고 인정하면 점수가 돼요. 현장 인증 조과는 따로 인정하지 않아도 돼요.
             </Text>
           ) : null}
           {theirs.length === 0 ? (
-            <Text className="py-5 text-center text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="py-5 text-center text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               아직 올린 조과가 없어요.
             </Text>
           ) : (
@@ -369,11 +369,11 @@ const DuelScreen = () => {
 
         <DuelSection>
           <DuelSectionHeader title="내 조과" label={`${mine.length} CATCHES`} />
-          <Text className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             앱 카메라로 대결 시간 안에, 장소 범위 안에서 찍은 조과만 보여요.
           </Text>
           {mine.length === 0 ? (
-            <Text className="py-5 text-center text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+            <Text lineBreakStrategyIOS="hangul-word" className="py-5 text-center text-[13px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
               아직 올린 조과가 없어요.
             </Text>
           ) : (

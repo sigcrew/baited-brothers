@@ -193,7 +193,7 @@ const ShopScreen = () => {
           <Text className="mt-6 text-[40px] leading-[48px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
             미끼 상점
           </Text>
-          <Text className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             바다에서 모은 미끼로 공유 카드를 꾸며 보세요.
           </Text>
         </View>
@@ -215,7 +215,7 @@ const ShopScreen = () => {
               </Text>
             </View>
           </View>
-          <Text className="w-[150px] text-right text-[12px] leading-[18px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="w-[150px] text-right text-[12px] leading-[18px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodySemiBoldFont }}>
             {isUnavailable ? "상점을 준비하고 있어요." : "조과·출조를 기록하면\n자동으로 쌓여요."}
           </Text>
         </View>
@@ -236,7 +236,7 @@ const ShopScreen = () => {
                 <YearStatsShareCard stats={stats} width={previewWidth} themeId={previewId} />
               </View>
               {previewOffer?.description ? (
-                <Text className="mt-3 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-center text-[13px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   {previewOffer.description}
                 </Text>
               ) : null}
@@ -315,14 +315,14 @@ const ShopScreen = () => {
                 <Text className="text-[14px]" style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
                   {row.label}
                 </Text>
-                <Text className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+                <Text lineBreakStrategyIOS="hangul-word" className="mt-0.5 text-[12px]" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
                   {row.note}
                 </Text>
               </View>
               <Text style={{ color: FIELD_COLORS.orange, ...antonNumberStyle(20) }}>{row.amount}</Text>
             </View>
           ))}
-          <Text className="mt-3 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+          <Text lineBreakStrategyIOS="hangul-word" className="mt-3 text-[12px] leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             {earningCapNote(baitRules)}
           </Text>
         </View>

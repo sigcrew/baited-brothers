@@ -22,10 +22,13 @@ import { trackAnalyticsEvent } from "@/src/lib/analytics";
 import { useRouter } from "expo-router";
 import { ShareCatchCardModal } from "@/components/share/ShareCatchCardModal";
 import { shareCatchFromUserCatch } from "@/src/lib/shareCard";
+import { getCatchPlaceName } from "@/src/lib/savedPlaces";
 
 type CardsPanelProps = {
   insetsBottom: number;
   catches: UserCatch[];
+  /** 출조 id → 출조 장소 이름. 장소 이름이 없는 조과 카드에 대신 보여 준다. */
+  tripSpotNames?: ReadonlyMap<string, string>;
   isLoading: boolean;
   isRefreshing: boolean;
   isLoggedIn: boolean;
@@ -40,9 +43,11 @@ type CardsPanelProps = {
 
 const CatchCardTile = ({
   item,
+  fallbackLocationName,
   onPress,
 }: {
   item: UserCatch;
+  fallbackLocationName?: string;
   onPress: () => void;
 }) => (
   <TouchableOpacity
@@ -53,12 +58,19 @@ const CatchCardTile = ({
     className="mb-5"
     style={{ width: "48%" }}
   >
-    <CatchArchiveCard item={item} variant="compact" />
+    <CatchArchiveCard
+      item={item}
+      variant="compact"
+      fallbackLocationName={fallbackLocationName}
+    />
   </TouchableOpacity>
 );
 
+const NO_TRIP_SPOT_NAMES: ReadonlyMap<string, string> = new Map();
+
 const CatchDetailModal = ({
   item,
+  fallbackLocationName,
   visible,
   onClose,
   onLocationPress,
@@ -66,6 +78,7 @@ const CatchDetailModal = ({
   onShare,
 }: {
   item: UserCatch | null;
+  fallbackLocationName?: string;
   visible: boolean;
   onClose: () => void;
   onLocationPress: (item: UserCatch) => void;
@@ -133,6 +146,7 @@ const CatchDetailModal = ({
               <CatchArchiveCard
                 item={item}
                 variant="detail"
+                fallbackLocationName={fallbackLocationName}
                 onLocationPress={
                   item.location_lat != null && item.location_lng != null
                     ? () => onLocationPress(item)
@@ -244,6 +258,7 @@ const CatchDetailModal = ({
 export const CardsPanel = ({
   insetsBottom,
   catches,
+  tripSpotNames = NO_TRIP_SPOT_NAMES,
   isLoading,
   isRefreshing,
   isLoggedIn,
@@ -298,7 +313,7 @@ export const CardsPanel = ({
     return (
       <View className="flex-1 items-center justify-center px-8">
         <Text className="text-lg font-semibold text-slate-900">조과 카드</Text>
-        <Text className="mt-2 text-center text-sm leading-5 text-slate-500">
+        <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-sm leading-5 text-slate-500">
           로그인하면 인증한 조과가 앨범으로 쌓입니다.
         </Text>
         {onLoginPress ? (
@@ -334,8 +349,8 @@ export const CardsPanel = ({
         keyExtractor={(item) => item.id}
         numColumns={2}
         columnWrapperStyle={{ justifyContent: "space-between" }}
+        contentContainerClassName="px-5"
         contentContainerStyle={{
-          paddingHorizontal: 20,
           paddingTop: 0,
           paddingBottom: insetsBottom + 28,
         }}
@@ -364,7 +379,7 @@ export const CardsPanel = ({
         ListEmptyComponent={
           <View className="mt-6 items-center rounded-xl border border-dashed border-slate-300 bg-white px-4 py-12">
             <Text className="font-semibold text-slate-900">아직 카드가 없어요</Text>
-            <Text className="mt-2 text-center text-sm leading-5 text-slate-500">
+            <Text lineBreakStrategyIOS="hangul-word" className="mt-2 text-center text-sm leading-5 text-slate-500">
               기록하기로 첫 조과를 남기면{"\n"}앨범에 카드가 생깁니다.
             </Text>
           </View>
@@ -372,6 +387,7 @@ export const CardsPanel = ({
         renderItem={({ item }) => (
           <CatchCardTile
             item={item}
+            fallbackLocationName={getCatchPlaceName(item, tripSpotNames)}
             onPress={() => {
               setSelected(item);
               void trackAnalyticsEvent("catch_card_opened", {
@@ -383,6 +399,9 @@ export const CardsPanel = ({
       />
       <CatchDetailModal
         item={selected}
+        fallbackLocationName={
+          selected ? getCatchPlaceName(selected, tripSpotNames) : undefined
+        }
         visible={Boolean(selected)}
         onClose={() => setSelected(null)}
         onLocationPress={(item) => {
