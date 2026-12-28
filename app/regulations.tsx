@@ -14,6 +14,7 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 
 import { ArchiveRule } from "@/components/design/ArchiveRule";
 import { FieldDateLine } from "@/components/design/FieldDateLine";
@@ -655,6 +656,7 @@ const RegulationsScreen = () => {
           </Text>
         </View>
       </ScrollView>
+      <StatusBarCover />
 
       <RegulationSheet
         fish={sheetFish}

@@ -8,6 +8,7 @@ import {
 } from "react-native";
 import { Stack, useRouter } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StatusBarCover } from "@/components/design/StatusBarCover";
 import {
   FIELD_COLORS,
   bodyExtraBoldFont,
@@ -31,6 +32,7 @@ export const SettingsScaffold = ({
   const insets = useSafeAreaInsets();
 
   return (
+    <View className="flex-1" style={{ backgroundColor: FIELD_COLORS.foam }}>
     <ScrollView
       className="flex-1"
       style={{ backgroundColor: FIELD_COLORS.foam }}
@@ -78,6 +80,8 @@ export const SettingsScaffold = ({
         {children}
       </View>
     </ScrollView>
+    <StatusBarCover color={FIELD_COLORS.foam} />
+    </View>
   );
 };
 
