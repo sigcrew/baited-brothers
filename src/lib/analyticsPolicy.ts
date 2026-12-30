@@ -1,5 +1,6 @@
 export const ANALYTICS_EVENT_NAMES = [
   "app_opened",
+  "login_prompted",
   "collection_viewed",
   "fish_detail_viewed",
   "catch_card_opened",
@@ -39,6 +40,20 @@ export const ANALYTICS_EVENT_NAMES = [
 ] as const;
 
 export type AnalyticsEventName = (typeof ANALYTICS_EVENT_NAMES)[number];
+
+/**
+ * 로그인하지 않은 사용자가 남길 수 있는 이벤트. 로그인 없이 볼 수 있는 화면의
+ * 이벤트만 둔다. DB의 analytics_events_insert_guest 정책과 같은 목록이어야 한다.
+ */
+export const GUEST_ANALYTICS_EVENT_NAMES: readonly AnalyticsEventName[] = [
+  "app_opened",
+  "login_prompted",
+  "collection_viewed",
+  "fish_detail_viewed",
+];
+
+export const isGuestAnalyticsEvent = (eventName: AnalyticsEventName) =>
+  GUEST_ANALYTICS_EVENT_NAMES.includes(eventName);
 export type AnalyticsPropertyValue = string | number | boolean | null;
 export type AnalyticsProperties = Record<string, AnalyticsPropertyValue | undefined>;
 

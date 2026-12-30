@@ -14,23 +14,25 @@ export type Database = {
           app_version: string
           build_number: string | null
           event_name: string
+          guest_id: string | null
           id: string
           occurred_at: string
           platform: string
           properties: Json
           session_id: string
-          user_id: string
+          user_id: string | null
         }
         Insert: {
           app_version: string
           build_number?: string | null
           event_name: string
+          guest_id?: string | null
           id?: string
           occurred_at?: string
           platform: string
           properties?: Json
           session_id: string
-          user_id?: string
+          user_id?: string | null
         }
         Update: {
           app_version?: string
