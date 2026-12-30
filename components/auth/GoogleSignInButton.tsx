@@ -67,7 +67,9 @@ const GoogleSignInButton = ({ fieldJournal = false }: GoogleSignInButtonProps) =
         fieldJournal ? "h-[54px] rounded-[4px]" : "rounded-xl py-3"
       }`}
       style={{
-        borderColor: fieldJournal ? FIELD_COLORS.ink : "#D1D5DB",
+        // iOS의 Apple 버튼 테두리는 시스템이 0.5pt 검정으로 그린다. 나란히 놓여도 같아 보이게 맞춘다.
+        borderColor: fieldJournal ? (Platform.OS === "ios" ? "#000000" : FIELD_COLORS.ink) : "#D1D5DB",
+        ...(fieldJournal && Platform.OS === "ios" ? { borderWidth: 0.5 } : null),
         opacity: isLoading ? 0.65 : 1,
       }}
       accessibilityRole="button"
