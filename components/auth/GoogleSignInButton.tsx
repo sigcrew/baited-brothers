@@ -64,7 +64,7 @@ const GoogleSignInButton = ({ fieldJournal = false }: GoogleSignInButtonProps) =
       disabled={isLoading}
       activeOpacity={0.72}
       className={`flex-row items-center justify-center border bg-white ${
-        fieldJournal ? "h-[54px] rounded-[4px]" : "rounded-xl py-3"
+        fieldJournal ? "h-[54px]" : "rounded-xl py-3"
       }`}
       style={{
         // iOS의 Apple 버튼 테두리는 시스템이 0.5pt 검정으로 그린다. 나란히 놓여도 같아 보이게 맞춘다.

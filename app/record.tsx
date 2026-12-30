@@ -970,6 +970,7 @@ const RecordScreen = () => {
         isFirstDiscovery={visibleCompletion.isFirstDiscovery}
         isDevelopmentTest={visibleCompletion.isDevelopmentTest}
         isFileUpload={visibleCompletion.isFileUpload}
+        photoUri={capture?.uri ?? null}
         discoveredCount={visibleCompletion.discoveredCount}
         verificationStatus={visibleCompletion.verificationStatus}
         verificationReason={visibleCompletion.verificationReason}

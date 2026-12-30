@@ -1,4 +1,5 @@
 import FontAwesome from "@expo/vector-icons/FontAwesome";
+import { useState } from "react";
 import {
   Image,
   ScrollView,
@@ -32,6 +33,8 @@ type CatchCompletionViewProps = {
   verificationStatus: CatchVerificationStatus;
   verificationReason: string | null;
   sizeCm?: number;
+  /** 방금 저장한 사진. 있으면 도감 그림 대신 이 사진을 크게 보여 준다. */
+  photoUri?: string | null;
   onViewRecord: () => void;
   onViewEncyclopedia: () => void;
   onShare: () => void;
@@ -209,6 +212,7 @@ export const CatchCompletionView = ({
   verificationStatus,
   verificationReason,
   sizeCm,
+  photoUri,
   onViewRecord,
   onViewEncyclopedia,
   onShare,
@@ -233,6 +237,8 @@ export const CatchCompletionView = ({
     home: onGoHome,
   };
   const insets = useSafeAreaInsets();
+  const [photoFailed, setPhotoFailed] = useState(false);
+  const showPhoto = Boolean(photoUri) && !photoFailed;
   const illustration = fish
     ? getField60Illustration(fish.catalog_sort_order, "color")
     : null;
@@ -299,8 +305,32 @@ export const CatchCompletionView = ({
             backgroundColor: FIELD_COLORS.tealWash,
           }}
         >
-          {isFirstDiscovery ? <DiscoveryRays /> : null}
-          {illustration ? (
+          {showPhoto ? (
+            <>
+              <Image
+                source={{ uri: photoUri as string }}
+                resizeMode="cover"
+                style={{ width: "100%", height: "100%" }}
+                onError={() => setPhotoFailed(true)}
+                accessibilityLabel={`방금 기록한 ${displayName} 사진`}
+              />
+              {illustration ? (
+                <View
+                  className="absolute bottom-2 left-2 h-[46px] w-[72px] items-center justify-center border bg-white"
+                  style={{ borderColor: FIELD_COLORS.rule }}
+                >
+                  <Image
+                    source={illustration}
+                    resizeMode="contain"
+                    style={{ width: "92%", height: "92%" }}
+                    accessible={false}
+                  />
+                </View>
+              ) : null}
+            </>
+          ) : null}
+          {!showPhoto && isFirstDiscovery ? <DiscoveryRays /> : null}
+          {showPhoto ? null : illustration ? (
             <Image
               source={illustration}
               resizeMode="contain"
@@ -333,8 +363,9 @@ export const CatchCompletionView = ({
         <View
           className="mt-4 border-l-4 bg-white px-4 py-3"
           style={{
+            // 일반 기록은 경고가 아니라 설명이므로 주황 대신 중립색을 쓴다.
             borderLeftColor: isGeneralRecord
-              ? FIELD_COLORS.orange
+              ? FIELD_COLORS.muted
               : FIELD_COLORS.teal,
           }}
         >

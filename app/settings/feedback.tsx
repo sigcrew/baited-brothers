@@ -165,7 +165,7 @@ export default function FeedbackScreen() {
 
         <View
           className="mt-5 border-l-4 bg-white px-4 py-3"
-          style={{ borderLeftColor: FIELD_COLORS.orange }}
+          style={{ borderLeftColor: FIELD_COLORS.teal }}
         >
           <Text lineBreakStrategyIOS="hangul-word"
             className="text-xs leading-5"

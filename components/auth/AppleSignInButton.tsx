@@ -70,7 +70,7 @@ const AppleSignInButton = ({ fieldJournal = false }: AppleSignInButtonProps) => 
           ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE_OUTLINE
           : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
       }
-      cornerRadius={fieldJournal ? 4 : 12}
+      cornerRadius={fieldJournal ? 0 : 12}
       style={{ width: "100%", height: fieldJournal ? 54 : 50 }}
       onPress={handlePress}
     />

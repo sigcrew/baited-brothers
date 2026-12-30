@@ -122,7 +122,7 @@ const ProfileScreen = () => {
       title="프로필"
       backgroundColor={FIELD_COLORS.foam}
     />
-    <View className="px-7">
+    <View className="px-5">
       {session ? (
         <View className="flex-row items-center py-7">
           <Image
