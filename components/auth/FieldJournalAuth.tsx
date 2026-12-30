@@ -89,6 +89,12 @@ export const AuthScreen = ({ children, showBack = false, backLabel = "닫기" }:
       className="flex-1"
       style={{ backgroundColor: FIELD_COLORS.foam }}
     >
+      {/* 스크롤된 내용이 상태바와 닫기 버튼 밑으로 비치지 않게 덮는다. */}
+      <View
+        pointerEvents="none"
+        className="absolute left-0 right-0 top-0 z-10"
+        style={{ height: insets.top + (showBack ? 50 : 0), backgroundColor: FIELD_COLORS.foam }}
+      />
       {showBack ? (
         <View
           className="absolute left-0 z-10 px-3"

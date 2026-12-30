@@ -13,6 +13,7 @@ import {
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
+import { takePendingInvite } from "@/src/lib/pendingInvite";
 import {
   useFishingTrips,
   type UpdateTripInput,
@@ -132,6 +133,16 @@ const HomeScreen = () => {
     useCallback(() => {
       void refreshPendingCatches();
     }, [refreshPendingCatches]),
+  );
+
+  // 초대 링크로 들어와 로그인한 사람은 로그인 뒤 홈으로 오므로, 여기서 초대 화면으로 다시 보낸다.
+  const signedInUserId = session?.user.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!signedInUserId) return;
+      const invite = takePendingInvite();
+      if (invite) router.push({ pathname: invite.pathname, params: { code: invite.code } });
+    }, [router, signedInUserId]),
   );
 
   useFocusEffect(
