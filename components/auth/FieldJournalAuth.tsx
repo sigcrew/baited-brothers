@@ -89,6 +89,12 @@ export const AuthScreen = ({ children, showBack = false, backLabel = "닫기" }:
       className="flex-1"
       style={{ backgroundColor: FIELD_COLORS.foam }}
     >
+      {/* 스크롤된 내용이 상태바와 닫기 버튼 밑으로 비치지 않게 덮는다. */}
+      <View
+        pointerEvents="none"
+        className="absolute left-0 right-0 top-0 z-10"
+        style={{ height: insets.top + (showBack ? 50 : 0), backgroundColor: FIELD_COLORS.foam }}
+      />
       {showBack ? (
         <View
           className="absolute left-0 z-10 px-3"
@@ -168,7 +174,7 @@ export const AuthTextField = ({ label, secure = false, first = false, ...inputPr
     <View className={first ? "" : "mt-5"}>
       <Text style={authStyles.label}>{label}</Text>
       <View
-        className="mt-2 h-[54px] flex-row items-center rounded-[4px] border bg-white pl-4"
+        className="mt-2 h-[54px] flex-row items-center border bg-white pl-4"
         style={{
           paddingRight: secure ? 8 : 16,
           borderColor: focused ? FIELD_COLORS.teal : FIELD_COLORS.rule,
@@ -216,7 +222,7 @@ export const AuthTextField = ({ label, secure = false, first = false, ...inputPr
 
 export const AuthErrorBox = ({ message }: { message: string | null }) =>
   message ? (
-    <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.orange }}>
+    <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.red }}>
       <Text lineBreakStrategyIOS="hangul-word"
         accessibilityLiveRegion="polite"
         className="text-[13px] leading-5"
@@ -239,7 +245,7 @@ export const AuthPrimaryButton = ({
   disabled?: boolean;
 }) => (
   <TouchableOpacity
-    className="mt-7 h-[54px] items-center justify-center rounded-[4px]"
+    className="mt-7 h-[54px] items-center justify-center"
     style={{ backgroundColor: FIELD_COLORS.teal, opacity: busy || disabled ? 0.68 : 1 }}
     activeOpacity={0.78}
     onPress={onPress}

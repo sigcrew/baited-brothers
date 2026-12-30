@@ -21,6 +21,7 @@ import {
   StatusBarCover,
 } from "@/components/duels/DuelParts";
 import { useAuth } from "@/src/contexts/AuthContext";
+import { setPendingInvite } from "@/src/lib/pendingInvite";
 import { useFieldNotice } from "@/src/contexts/FieldNoticeContext";
 import { useDuels } from "@/src/hooks/useDuels";
 import { useFishes } from "@/src/hooks/useFishes";
@@ -165,6 +166,27 @@ const DuelsScreen = () => {
 
   const canJoin = isCompleteDuelCode(codeInput) && busy == null;
 
+  const loginNotice = (message: string) => (
+    <View className="mt-3 items-center bg-white px-5 py-12">
+      <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
+        {message}
+      </Text>
+      <TouchableOpacity
+        accessibilityRole="button"
+        accessibilityLabel="로그인하기"
+        onPress={() => {
+          // 초대 코드로 들어왔으면 로그인 뒤 이 화면으로 코드와 함께 돌아온다.
+          setPendingInvite(isCompleteDuelCode(codeInput) ? { pathname: "/duels", code: codeInput } : null);
+          router.push("/(auth)/login");
+        }}
+        className="mt-5 min-h-[48px] items-center justify-center px-8"
+        style={{ backgroundColor: FIELD_COLORS.teal }}
+      >
+        <Text className="text-[15px] text-white" style={{ fontFamily: bodySemiBoldFont }}>로그인하기</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   const notice = (message: string) => (
     <View className="mt-3 items-center bg-white px-5 py-12">
       <Text lineBreakStrategyIOS="hangul-word" className="text-center text-[14px] leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
@@ -193,7 +215,7 @@ const DuelsScreen = () => {
         />
 
         {!session ? (
-          notice("로그인하면 친구와 대결할 수 있어요.")
+          loginNotice("로그인하면 친구와 대결할 수 있어요.")
         ) : isUnavailable ? (
           notice("대결 기능을 준비하고 있어요.")
         ) : (

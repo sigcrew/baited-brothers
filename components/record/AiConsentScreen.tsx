@@ -41,7 +41,7 @@ export const AiConsentScreen = ({ onAccept, onContinueWithoutAi, onBack }: AiCon
         거쳐 Anthropic으로 전송됩니다. 위치 정보는 AI에 전송하지 않으며,
         사진은 조과를 저장하거나, 별도의 선택 동의로 개선용 사진을 제공할 때 앱 저장소에 보관됩니다.
       </Text>
-      <View className="mt-6 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.orange }}>
+      <View className="mt-6 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.teal }}>
         <Text lineBreakStrategyIOS="hangul-word" className="text-sm leading-6" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
           AI 결과는 참고용이며 최종 어종은 사용자가 직접 선택합니다.
         </Text>

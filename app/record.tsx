@@ -42,6 +42,7 @@ import {
   lockPendingCatch,
   preservePendingCatch,
   readPendingCatchBase64,
+  deletePendingCatchImage,
   removePendingCatch,
   resolvePendingCatchFailure,
   unlockPendingCatch,
@@ -87,6 +88,13 @@ const RecordScreen = () => {
     null,
   );
   const [completion, setCompletion] = useState<CompletionResult | null>(null);
+  const completionImageUri = useRef<string | null>(null);
+  const releaseCompletionImage = () => {
+    if (!completionImageUri.current) return;
+    deletePendingCatchImage(completionImageUri.current);
+    completionImageUri.current = null;
+  };
+  useEffect(() => releaseCompletionImage, []);
   const [shareCardVisible, setShareCardVisible] = useState(false);
   const [size, setSize] = useState("");
   // 계측자 눈금(AI) 또는 AR로 잰 전장. 크기 칸이 이 값 그대로일 때만 출처 안내를 보여 준다.
@@ -853,7 +861,11 @@ const RecordScreen = () => {
       });
       return;
     }
-    await removePendingCatch(userId, capture.pendingCatchId);
+    // 완료 화면의 공유 카드가 이 사진을 쓰므로 파일은 화면을 떠날 때 지운다.
+    const savedJob = await removePendingCatch(userId, capture.pendingCatchId, {
+      keepImage: true,
+    });
+    if (savedJob) completionImageUri.current = savedJob.localImageUri;
     if (selectedCandidate && selectedFish) {
       void trackAnalyticsEvent("ai_candidate_confirmed", {
         candidate_rank:
@@ -912,6 +924,7 @@ const RecordScreen = () => {
   };
 
   const recordAnotherCatch = () => {
+    releaseCompletionImage();
     setCompletion(null);
     setCapture(null);
     setSelectedFish(null);
@@ -957,6 +970,7 @@ const RecordScreen = () => {
         isFirstDiscovery={visibleCompletion.isFirstDiscovery}
         isDevelopmentTest={visibleCompletion.isDevelopmentTest}
         isFileUpload={visibleCompletion.isFileUpload}
+        photoUri={capture?.uri ?? null}
         discoveredCount={visibleCompletion.discoveredCount}
         verificationStatus={visibleCompletion.verificationStatus}
         verificationReason={visibleCompletion.verificationReason}

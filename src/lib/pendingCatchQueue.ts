@@ -244,7 +244,7 @@ const getUserDirectory = (userId: string) => {
   return directory;
 };
 
-const deleteLocalImage = (uri: string) => {
+export const deletePendingCatchImage = (uri: string) => {
   try {
     const file = new File(uri);
     if (file.exists) file.delete();
@@ -307,7 +307,7 @@ export const preservePendingCatch = async (
       result: job,
     }));
   } catch (error) {
-    deleteLocalImage(destination.uri);
+    deletePendingCatchImage(destination.uri);
     throw error;
   }
 };
@@ -389,9 +389,12 @@ export const unlockPendingCatch = (
     result: undefined,
   }));
 
+// keepImage: 저장 완료 화면이 같은 사진을 공유 카드에 계속 쓰므로, 화면을 떠날 때
+// 호출한 쪽이 deletePendingCatchImage로 직접 지운다.
 export const removePendingCatch = async (
   userId: string,
   localId: string,
+  options: { keepImage?: boolean } = {},
 ) => {
   const removed = await mutateJobs(async (jobs) => {
     const job =
@@ -407,7 +410,7 @@ export const removePendingCatch = async (
       result: job,
     };
   });
-  if (removed) deleteLocalImage(removed.localImageUri);
+  if (removed && !options.keepImage) deletePendingCatchImage(removed.localImageUri);
   return removed;
 };
 

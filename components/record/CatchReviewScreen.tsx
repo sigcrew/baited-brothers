@@ -117,25 +117,26 @@ export const RecognitionStatusCard = ({
         <View className="ml-4 flex-1">
           <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>사진의 특징을 비교하고 있어요</Text>
           <Text lineBreakStrategyIOS="hangul-word" className="mt-1 text-xs" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
-            체형·지느러미·무늬를 도감 60종과 대조합니다.
+            {isSlow
+              ? "평소보다 오래 걸리고 있어요. 조금만 더 기다리거나 도감에서 직접 골라 주세요."
+              : "체형·지느러미·무늬를 도감 60종과 대조합니다. 길면 1분쯤 걸려요."}
           </Text>
-          {isSlow ? (
-            <TouchableOpacity
-              accessibilityRole="button"
-              onPress={onOpenCatalog}
-              className="mt-3 self-start border-b pb-1"
-              style={{ borderBottomColor: FIELD_COLORS.teal }}
-            >
-              <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>기다리지 않고 직접 찾기</Text>
-            </TouchableOpacity>
-          ) : null}
+          {/* 처음부터 보여 준다. 기다리는 동안 멈춘 것처럼 보이지 않게. */}
+          <TouchableOpacity
+            accessibilityRole="button"
+            onPress={onOpenCatalog}
+            className="mt-3 self-start border-b pb-1"
+            style={{ borderBottomColor: FIELD_COLORS.teal }}
+          >
+            <Text style={{ color: FIELD_COLORS.teal, fontFamily: bodyExtraBoldFont }}>기다리지 않고 직접 찾기</Text>
+          </TouchableOpacity>
         </View>
       </View>
     );
   }
   if (!error && !needsRetake) return null;
   return (
-    <View className="mt-5 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.orange }}>
+    <View className="mt-5 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: error ? FIELD_COLORS.red : FIELD_COLORS.orange }}>
       <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
         {error ? "AI 추천을 불러오지 못했어요" : "사진에서 식별 특징이 충분하지 않아요"}
       </Text>
@@ -274,7 +275,7 @@ export const CatchDetailsForm = ({
       </View>
     ) : null}
     {capture.source === "photo_library" ? (
-      <View className="mb-5 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.orange }}>
+      <View className="mb-5 border-l-4 bg-white px-4 py-4" style={{ borderLeftColor: FIELD_COLORS.teal }}>
         <Text style={{ color: FIELD_COLORS.ink, fontFamily: bodyExtraBoldFont }}>
           {Platform.OS === "android" ? "일반 기록으로 저장" : "사진 위치 기반 인증"}
         </Text>
@@ -288,7 +289,7 @@ export const CatchDetailsForm = ({
     ) : null}
     {regulation ? <RegulationNotice notice={regulation} /> : null}
     <View className="flex-row items-center justify-between">
-      <Text className="text-sm font-medium text-slate-700">크기(cm, 선택)</Text>
+      <Text className="text-sm" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>크기(cm, 선택)</Text>
       {onMeasureWithAr ? (
         <TouchableOpacity
           accessibilityRole="button"
@@ -311,11 +312,11 @@ export const CatchDetailsForm = ({
       onChangeText={onSizeChange}
       keyboardType="decimal-pad"
       placeholder="예: 32.5"
-      className="mt-2 rounded-xl border border-slate-200 bg-white px-4 py-3"
-      style={{ borderColor: sizeError ? FIELD_COLORS.orange : undefined }}
+      className="mt-2 border bg-white px-4 py-3"
+      style={{ borderColor: sizeError ? FIELD_COLORS.red : FIELD_COLORS.rule }}
     />
     {sizeError ? (
-      <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
+      <Text lineBreakStrategyIOS="hangul-word" accessibilityLiveRegion="polite" className="mt-2 text-xs" style={{ color: FIELD_COLORS.red, fontFamily: bodyFont }}>
         {sizeError}
       </Text>
     ) : sizeSource ? (
@@ -326,8 +327,8 @@ export const CatchDetailsForm = ({
       </Text>
     ) : null}
     {regulation && !sizeError ? <SizeLimitHint notice={regulation} /> : null}
-    <Text className="mt-4 text-sm font-medium text-slate-700">메모(선택)</Text>
-    <View className="mt-2 min-h-[88px] rounded-xl border border-slate-200 bg-white px-4 py-3">
+    <Text className="mt-4 text-sm" style={{ color: FIELD_COLORS.ink, fontFamily: bodySemiBoldFont }}>메모(선택)</Text>
+    <View className="mt-2 min-h-[88px] border bg-white px-4 py-3" style={{ borderColor: FIELD_COLORS.rule }}>
       <TextInput
         accessibilityLabel="메모 (선택)"
         value={memo}
@@ -344,11 +345,11 @@ export const CatchDetailsForm = ({
         }}
       />
     </View>
-    <TouchableOpacity accessibilityRole="button" disabled={isSaving} onPress={onSave} className="mt-6 rounded-xl bg-slate-900 py-4">
+    <TouchableOpacity accessibilityRole="button" disabled={isSaving} onPress={onSave} className="mt-6 py-4" style={{ backgroundColor: FIELD_COLORS.teal, opacity: isSaving ? 0.7 : 1 }}>
       {isSaving ? (
         <ActivityIndicator color="#fff" />
       ) : (
-        <Text className="text-center font-semibold text-white">
+        <Text className="text-center text-[16px] text-white" style={{ fontFamily: bodyExtraBoldFont }}>
           {customSpeciesName
             ? `${customSpeciesName} · 도감 밖 일반 기록으로 저장`
             : selectedFishName
@@ -438,7 +439,7 @@ export const CatchReviewScreen = ({
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 32 }}
       >
-        <Image source={{ uri: capture.uri }} className="h-56 w-full rounded-xl bg-slate-200" resizeMode="cover" />
+        <Image source={{ uri: capture.uri }} className="h-56 w-full" style={{ backgroundColor: FIELD_COLORS.rule }} resizeMode="cover" />
         <View className="mt-3 flex-row justify-between">
           <Text className="text-xs text-teal-800">{captureLocationLabel(capture)}</Text>
           <TouchableOpacity accessibilityRole="button" onPress={onChangePhoto}>
@@ -453,7 +454,7 @@ export const CatchReviewScreen = ({
             ? "AI가 도감 60종 안에서 후보를 찾습니다. 추천 결과는 참고용이며 최종 선택은 직접 확인해 주세요."
             : "사진은 AI로 전송되지 않습니다. 도감에서 직접 어종을 선택해 주세요."}
         </Text>
-        <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.orange }}>
+        <View className="mt-4 border-l-4 bg-white px-4 py-3" style={{ borderLeftColor: FIELD_COLORS.teal }}>
           <Text lineBreakStrategyIOS="hangul-word" className="text-xs leading-5" style={{ color: FIELD_COLORS.muted, fontFamily: bodyFont }}>
             {aiEnabled
               ? "AI가 어종을 자동으로 확정하거나 기록하지 않습니다. 후보 또는 도감 검색에서 어종을 선택한 뒤 직접 기록해 주세요."

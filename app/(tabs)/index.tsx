@@ -13,6 +13,7 @@ import {
 import FontAwesome from "@expo/vector-icons/FontAwesome";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useFocusEffect, useRouter } from "expo-router";
+import { takePendingInvite } from "@/src/lib/pendingInvite";
 import {
   useFishingTrips,
   type UpdateTripInput,
@@ -53,7 +54,7 @@ import {
 const DEFAULT_HERO_IMAGE = require("@/assets/images/design/first-trip-cover-v1.png");
 /** 히어로 타이포 기준 폭 (큰 기기에서 현재 룩이 맞는 너비) */
 const HERO_TYPE_BASE_WIDTH = 430;
-const HERO_HORIZONTAL_PADDING = 56; // px-7 * 2
+const HERO_HORIZONTAL_PADDING = 40; // px-5 * 2. 머리글·아래 목록과 같은 왼쪽 선
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
@@ -132,6 +133,16 @@ const HomeScreen = () => {
     useCallback(() => {
       void refreshPendingCatches();
     }, [refreshPendingCatches]),
+  );
+
+  // 초대 링크로 들어와 로그인한 사람은 로그인 뒤 홈으로 오므로, 여기서 초대 화면으로 다시 보낸다.
+  const signedInUserId = session?.user.id;
+  useFocusEffect(
+    useCallback(() => {
+      if (!signedInUserId) return;
+      const invite = takePendingInvite();
+      if (invite) router.push({ pathname: invite.pathname, params: { code: invite.code } });
+    }, [router, signedInUserId]),
   );
 
   useFocusEffect(
@@ -263,7 +274,7 @@ const HomeScreen = () => {
               </Text>
             )}
           />
-          <View className="px-7 pt-4">
+          <View className="px-5 pt-4">
             {isLoading ? (
               <View className="h-28 items-start justify-center">
                 <ActivityIndicator color={heroTextColor} />
@@ -413,7 +424,7 @@ const HomeScreen = () => {
             </TouchableOpacity>
           ) : null}
           {/* 홈의 주 행동은 이것 하나. 히어로 아래쪽에 붙여 첫 화면에 늘 보이게 한다. */}
-          <View className="absolute bottom-0 left-0 right-0 px-4 pb-4">
+          <View className="absolute bottom-0 left-0 right-0 px-5 pb-4">
             <TouchableOpacity
               accessibilityRole="button"
               onPress={handleRecord}
@@ -430,7 +441,7 @@ const HomeScreen = () => {
 
         {/* 할 일: 이어서 저장할 현장 기록과 정리할 지난 출조를 한 목록에 모은다. 없으면 숨긴다. */}
         {todoCount > 0 ? (
-          <View className="bg-white px-4 pb-2 pt-5">
+          <View className="bg-white px-5 pb-2 pt-5">
             {/* "최근 조과" 머리줄과 같은 모양: 제목 + 작은 영문 라벨, 오른쪽에 전체 보기 */}
             <View className="flex-row items-center justify-between">
               <View className="flex-row items-baseline">
@@ -525,7 +536,7 @@ const HomeScreen = () => {
 
         {/* 알림: 금어기·연말 돌아보기를 한 줄씩. 큰 카드 대신 목록으로 둬서 할 일보다 약하게 보인다. */}
         {regulationSummary.closedNow.length > 0 || regulationSummary.nextUp || (yearReview && isLoggedIn) ? (
-          <View className="mt-3 bg-white px-4">
+          <View className="mt-3 bg-white px-5">
             <ClosedSeasonBanner
               closedNow={regulationSummary.closedNow}
               nextUp={regulationSummary.nextUp}
@@ -559,7 +570,7 @@ const HomeScreen = () => {
           </View>
         ) : null}
 
-        <View className="mt-3 bg-white px-4 py-6">
+        <View className="mt-3 bg-white px-5 py-6">
           <View className="flex-row items-center justify-between">
             <View className="flex-row items-baseline">
               <Text

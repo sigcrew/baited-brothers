@@ -260,7 +260,7 @@ const JournalScreen = () => {
         keyExtractor={(trip) => trip.id}
         renderItem={({ item: trip }) => (
           <View
-            className={compactTimeline ? "bg-white" : "bg-white px-7"}
+            className={compactTimeline ? "bg-white" : "bg-white px-5"}
             style={compactTimeline ? { paddingHorizontal: 20 } : undefined}
           >
             <TripTimelineRow
@@ -289,7 +289,7 @@ const JournalScreen = () => {
               onAction={openCreate}
             />
             {hasAnyTrip ? (
-            <View className="px-7" style={{ backgroundColor: FIELD_COLORS.foam }}>
+            <View className="px-5" style={{ backgroundColor: FIELD_COLORS.foam }}>
               <View className="flex-row items-center py-6">
                 <Text className="text-xs tracking-[1.2px]" style={{ color: FIELD_COLORS.ink, fontFamily: monoFont }}>
                   TOTAL {counts.all}
@@ -327,7 +327,7 @@ const JournalScreen = () => {
             ) : null}
 
             {hasAnyTrip ? (
-            <View className="bg-white px-7">
+            <View className="bg-white px-5">
               <TouchableOpacity
                 accessibilityRole="button"
                 accessibilityLabel="새 출조 추가"
@@ -353,7 +353,7 @@ const JournalScreen = () => {
               <ActivityIndicator color={FIELD_COLORS.teal} />
             </View>
           ) : error ? (
-            <View className="mx-7 items-center border-b px-6 py-14" style={{ borderColor: FIELD_COLORS.rule }}>
+            <View className="mx-5 items-center border-b px-6 py-14" style={{ borderColor: FIELD_COLORS.rule }}>
               <Text lineBreakStrategyIOS="hangul-word" className="text-center text-sm" style={{ color: FIELD_COLORS.orange, fontFamily: bodyFont }}>
                 출조 일지를 불러오지 못했습니다.
               </Text>
@@ -362,7 +362,7 @@ const JournalScreen = () => {
               </TouchableOpacity>
             </View>
           ) : (
-            <View className="mx-7 items-center border-b px-6 py-16" style={{ borderColor: FIELD_COLORS.rule }}>
+            <View className="mx-5 items-center border-b px-6 py-16" style={{ borderColor: FIELD_COLORS.rule }}>
               <FontAwesome name="calendar-o" size={30} color={FIELD_COLORS.muted} />
               <Text className="mt-5 text-[25px]" style={{ color: FIELD_COLORS.ink, fontFamily: displayFont }}>
                 {filter === "all" ? "아직 남긴 출조가 없습니다" : `${STATUS_LABEL[filter as FishingTrip["status"]]} 출조가 없습니다`}
