@@ -113,6 +113,8 @@ Deno.serve(async (request) => {
         .select(
           "event_name,build_number,occurred_at,platform,properties",
         )
+        // 로그인 전(게스트) 기록은 계정 기준 지표와 섞지 않는다.
+        .not("user_id", "is", null)
         .gte("occurred_at", thirtyDaysAgo)
         .order("occurred_at", { ascending: false })
         .limit(10000),

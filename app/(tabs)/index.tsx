@@ -25,6 +25,7 @@ import { FieldDateLine } from "@/components/design/FieldDateLine";
 import { stampShortDateTime } from "@/src/lib/stampDate";
 import { useImageContrast } from "@/src/hooks/useImageContrast";
 import { useAuth } from "@/src/contexts/AuthContext";
+import { trackAnalyticsEvent } from "@/src/lib/analytics";
 import {
   listPendingCatches,
   removePendingCatch,
@@ -190,8 +191,13 @@ const HomeScreen = () => {
   const overdueDays = nextTripCountdown?.kind === "overdue" ? nextTripCountdown.daysOverdue : 0;
   const todoCount = pendingCatches.length + (nextTrip && nextTripOverdue ? 1 : 0);
   const heroLinkStyle = { color: heroTextColor, fontFamily: bodyExtraBoldFont, textDecorationLine: "underline" as const };
-  const handleRecord = () => isLoggedIn ? router.push("/record") : router.push("/(auth)/login");
-  const handleAddTrip = () => isLoggedIn ? setAddVisible(true) : router.push("/(auth)/login");
+  // 로그인 전 사용자가 어디서 로그인 화면으로 넘어갔는지 남긴다.
+  const promptLogin = (source: "record" | "add_trip") => {
+    void trackAnalyticsEvent("login_prompted", { source });
+    router.push("/(auth)/login");
+  };
+  const handleRecord = () => isLoggedIn ? router.push("/record") : promptLogin("record");
+  const handleAddTrip = () => isLoggedIn ? setAddVisible(true) : promptLogin("add_trip");
   const discardPendingCatch = async (pending: PendingCatchJob) => {
     const userId = session?.user.id;
     if (!userId) return;
