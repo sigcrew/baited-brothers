@@ -22,3 +22,8 @@
 # NotSerializableException 으로 실패한다(오늘마음 앱에서 같은 버전으로 확인).
 -keep class expo.modules.notifications.** { *; }
 
+
+# Room 2.5 의 consumer 규칙은 클래스만 지키고 기본 생성자는 지키지 않는다.
+# AGP 9 의 R8 은 그 생성자를 지워, WorkManager 가 앱 시작 때 WorkDatabase_Impl 을
+# 만들지 못하고 "Failed to create an instance of class ...WorkDatabase" 로 죽는다.
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

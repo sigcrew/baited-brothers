@@ -9,6 +9,7 @@ import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -82,6 +83,8 @@ const RootLayoutNav = () => {
         <BottomSheetModalProvider>
           <FieldNoticeProvider>
             <AuthProvider>
+              {/* 화면이 늘 밝은 배경이라 아이콘을 어둡게 고정한다. 기본값이면 Android 에서 흰 아이콘이 배경에 묻힌다. */}
+              <StatusBar style="dark" />
               <AnalyticsLifecycle />
               <NotificationLifecycle />
               <PendingCatchLifecycle />
